@@ -27,6 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.7,
         },
         {
+            url: "https://www.ghostaicorp.com/compare/teal",
+            lastModified: new Date(),
+            changeFrequency: "monthly",
+            priority: 0.6,
+        },
+        {
             url: "https://www.ghostaicorp.com/compare/huntr",
             lastModified: new Date(),
             changeFrequency: "monthly",
