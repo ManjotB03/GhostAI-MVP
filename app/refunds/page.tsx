@@ -38,8 +38,8 @@ export default function RefundsPage() {
               1. 14-day full refund
             </h2>
             <p>
-              If you&apos;re not happy with a paid plan (Pro or Ultimate, monthly or
-              annual), email us within 14 days of your first payment for that plan
+              If you&apos;re not happy with a paid plan (a pass, lifetime, CV Rewrite or
+              subscription), email us within 14 days of your first payment for that plan
               and we&apos;ll refund it in full. You don&apos;t need to give a reason.
               Your plan will then be cancelled and your account returns to the
               Free plan.
