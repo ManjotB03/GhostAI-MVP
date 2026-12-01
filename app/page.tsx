@@ -684,6 +684,7 @@ export default function HomePage() {
                 <li><a href="#tracker" className="hover:text-slate-200 transition">Tracker</a></li>
                 <li><Link href="/pricing" className="hover:text-slate-200 transition">Pricing</Link></li>
                 <li><Link href="/ats-cv-checker" className="hover:text-slate-200 transition">ATS Checker</Link></li>
+                <li><Link href="/compare/huntr" className="hover:text-slate-200 transition">GhostAI vs Huntr</Link></li>
               </ul>
             </div>
 
