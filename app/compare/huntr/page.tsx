@@ -94,8 +94,8 @@ export default function CompareHuntrPage() {
           <Link href="/signup" className="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-center transition">
             Try GhostAI free
           </Link>
-          <Link href="/ats-cv-checker" className="px-6 py-3 rounded-xl border border-slate-700 hover:bg-slate-800 font-semibold text-center transition">
-            Free ATS check, no signup
+          <Link href="/compare/teal" className="px-6 py-3 rounded-xl border border-slate-700 hover:bg-slate-800 font-semibold text-center transition">
+            See GhostAI vs Teal
           </Link>
         </div>
       </div>
