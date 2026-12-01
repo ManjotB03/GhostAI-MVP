@@ -61,6 +61,14 @@ export default function RootLayout({
                 mainEntity: [
                   {
                     "@type": "Question",
+                    name: "Will GhostAI add skills or experience I don't have?",
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: "No. After every CV rewrite, GhostAI compares it with your original CV and flags any new skill, tool, employer, qualification or number for you to confirm before you use it.",
+                    },
+                  },
+                  {
+                    "@type": "Question",
                     name: "What's the best way to track job applications?",
                     acceptedAnswer: {
                       "@type": "Answer",

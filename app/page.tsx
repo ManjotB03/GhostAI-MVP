@@ -35,8 +35,8 @@ const STEPS = [
   {
     n: "01",
     title: "Tailor your CV to the role",
-    body: "Paste your CV and the job description. Get a match score, the keywords you're missing, and stronger rewrites of weak bullet points.",
-    tags: ["Match score", "Missing keywords", "Bullet rewrites"],
+    body: "Paste your CV and the job description. Get a match score, the keywords you're missing, and stronger rewrites of weak bullet points. Anything it adds that isn't in your CV gets flagged for you to check.",
+    tags: ["Match score", "Missing keywords", "Bullet rewrites", "No made-up skills"],
   },
   {
     n: "02",
@@ -58,9 +58,15 @@ const COMPARISON: { row: string; chatgpt: boolean | "partial"; ghost: boolean }[
   { row: "Remembers which CV you sent where", chatgpt: false, ghost: true },
   { row: "Tracks every application's status", chatgpt: false, ghost: true },
   { row: "Checks in when you haven't heard back", chatgpt: false, ghost: true },
+  { row: "Flags any skill or number it added that isn't in your CV", chatgpt: false, ghost: true },
+  { row: "Turns what you did into a result-led proof line", chatgpt: "partial", ghost: true },
 ];
 
 const FAQS = [
+  {
+    q: "Will GhostAI add skills or experience I don't have?",
+    a: "No. After every CV rewrite, GhostAI compares it with your original CV and flags any new skill, tool, employer, qualification or number for you to confirm before you use it.",
+  },
   {
     q: "What's the best way to track job applications?",
     a: "Use one place that records the role, the date you applied, the CV version you sent and when to follow up. A spreadsheet works until you have 20+ applications. GhostAI's job application tracker does this automatically when you save a tailored CV, and reminds you to follow up after 7 days.",
