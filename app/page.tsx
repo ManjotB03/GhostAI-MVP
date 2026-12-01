@@ -513,9 +513,9 @@ export default function HomePage() {
           <div className="text-center mb-12">
             <SectionLabel>Pricing</SectionLabel>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-              Free to start. £4.99 when you&apos;re applying seriously.
+              Free to start. Pay once when you&apos;re applying seriously.
             </h2>
-            <p className="text-slate-400 text-lg">Cancel anytime. No hidden fees.</p>
+            <p className="text-slate-400 text-lg">No subscription to cancel. 14-day full refund.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -536,12 +536,12 @@ export default function HomePage() {
               <span className="absolute -top-3 left-7 rounded-full bg-sky-500 px-3 py-0.5 text-xs font-semibold text-slate-950">
                 Most popular
               </span>
-              <p className="text-sm font-semibold text-sky-300 mb-1">Pro</p>
+              <p className="text-sm font-semibold text-sky-300 mb-1">Job Hunt Pass</p>
               <p className="text-4xl font-extrabold mb-5">
-                £4.99<span className="text-base font-medium text-slate-400">/month</span>
+                £19<span className="text-base font-medium text-slate-400"> once · 90 days</span>
               </p>
               <ul className="space-y-3 text-slate-300 mb-7">
-                {["45 AI requests a day", "Unlimited application tracking", "Interview mock mode with STAR feedback", "Everything in Free"].map((f) => (
+                {["45 AI requests a day", "Unlimited application tracking", "Cover letters, proof lines, interview practice", "No renewal, nothing to cancel"].map((f) => (
                   <li key={f} className="flex gap-3"><Check className="text-sky-400 shrink-0" />{f}</li>
                 ))}
               </ul>

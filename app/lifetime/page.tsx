@@ -165,8 +165,7 @@ export default function LifetimePage() {
 
           <p className="text-lg text-slate-300 leading-relaxed mb-8">
             Tailor your CV to every role, track every application, and get a check-in when you
-            haven&apos;t heard back. Founding members get GhostAI Pro for life, for less than ten
-            months of the monthly plan.
+            haven&apos;t heard back. Founding members get GhostAI Pro for life, for less than the price of three Job Hunt Passes.
           </p>
 
           {!sale && !loadError && <p className="text-slate-500">Loading...</p>}
@@ -240,14 +239,14 @@ export default function LifetimePage() {
             <thead className="bg-slate-900/80 text-sm">
               <tr>
                 <th scope="col" className="px-5 py-3 font-medium text-slate-400"><span className="sr-only">Period</span></th>
-                <th scope="col" className="px-5 py-3 font-semibold text-slate-300">Pro monthly (£4.99)</th>
+                <th scope="col" className="px-5 py-3 font-semibold text-slate-300">Job Hunt Pass (£19 each time)</th>
                 <th scope="col" className="px-5 py-3 font-semibold text-sky-300">Founding Lifetime</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
-              <tr><th scope="row" className="px-5 py-3 font-normal text-slate-300">Year 1</th><td className="px-5 py-3 text-slate-300">£59.88</td><td className="px-5 py-3 font-semibold">{PRICE}</td></tr>
-              <tr><th scope="row" className="px-5 py-3 font-normal text-slate-300">Year 3</th><td className="px-5 py-3 text-slate-300">£179.64</td><td className="px-5 py-3 font-semibold">{PRICE}</td></tr>
-              <tr><th scope="row" className="px-5 py-3 font-normal text-slate-300">Your next job hunt</th><td className="px-5 py-3 text-slate-300">Pay again</td><td className="px-5 py-3 font-semibold">Already covered</td></tr>
+              <tr><th scope="row" className="px-5 py-3 font-normal text-slate-300">This job hunt</th><td className="px-5 py-3 text-slate-300">£19</td><td className="px-5 py-3 font-semibold">{PRICE}</td></tr>
+              <tr><th scope="row" className="px-5 py-3 font-normal text-slate-300">Your next job hunt</th><td className="px-5 py-3 text-slate-300">£19 again</td><td className="px-5 py-3 font-semibold">{PRICE}</td></tr>
+              <tr><th scope="row" className="px-5 py-3 font-normal text-slate-300">Every job hunt after</th><td className="px-5 py-3 text-slate-300">£19 each time</td><td className="px-5 py-3 font-semibold">Already covered</td></tr>
             </tbody>
           </table>
         </div>
