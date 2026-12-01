@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import ModernLayout from "../components/ModernLayout";
+import ProofLineBuilder from "../components/ProofLineBuilder";
 import { motion } from "framer-motion";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -107,6 +108,9 @@ export default function GhostClient({
   const [response, setResponse] = useState("");
   
   const [atsScore, setAtsScore] = useState<number | null>(null);
+  // "New claims" check: facts in the AI rewrite that weren't in the original CV.
+  const [claims, setClaims] = useState<{ claim: string; where: string }[] | null>(null);
+  const [checkingClaims, setCheckingClaims] = useState(false);
   const [savingApplication, setSavingApplication] = useState(false);
   const [applicationSaved, setApplicationSaved] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -180,6 +184,7 @@ export default function GhostClient({
     setTask("");
     setResponse("");
     setAtsScore(null);
+    setClaims(null);
     setFile(null);
     setDocText("");
     setDocPreview("");
@@ -232,6 +237,7 @@ export default function GhostClient({
     setDocStats(null);
     setFileWarning("");
     setAtsScore(null);
+    setClaims(null);
 
     if (!f) return;
 
@@ -293,6 +299,7 @@ export default function GhostClient({
   const showLimitUpgrade = (data: any) => {
     setResponse("");
     setAtsScore(null);
+    setClaims(null);
     setUpgradeTitle("You've hit your free limit");
     setUpgradeMessage(
       data?.message ||
@@ -309,6 +316,7 @@ export default function GhostClient({
   const showInterviewUpgrade = (data: any) => {
     setResponse("");
     setAtsScore(null);
+    setClaims(null);
     setUpgradeTitle("Interview Mock is a Pro feature");
     setUpgradeMessage(
       data?.message || "Upgrade to Pro to unlock Interview Mock Mode."
@@ -324,6 +332,7 @@ export default function GhostClient({
     setLoading(true);
     setResponse("");
     setAtsScore(null);
+    setClaims(null);
     setShowUpgradeBox(false);
     setLimitMeta(null);
 
@@ -374,6 +383,21 @@ export default function GhostClient({
 
       setAtsScore(score);
       setResponse(cleaned || "No response returned.");
+
+      // Safety check: flag anything the rewrite added that isn't in the original CV.
+      setClaims(null);
+      if (docText && cleaned && mode === "career") {
+        setCheckingClaims(true);
+        fetch("/api/check-claims", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ original: docText.slice(0, 12000), rewritten: cleaned.slice(0, 12000) }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => setClaims(Array.isArray(d?.newClaims) ? d.newClaims : null))
+          .catch(() => setClaims(null))
+          .finally(() => setCheckingClaims(false));
+      }
       setApplicationSaved(false);
 
       const title = makeTitle(taskToSend, file?.name);
@@ -658,6 +682,8 @@ export default function GhostClient({
               ))}
             </div>
 
+            <ProofLineBuilder targetRole={effectiveTargetRole} />
+
             <div className="w-full max-w-xl mb-4">
               <label className="text-sm text-slate-300 block mb-1">Target Role</label>
 
@@ -741,6 +767,18 @@ export default function GhostClient({
                     Supported: PDF, TXT, MD
                   </div>
                 )}
+
+                <p className="mt-3 flex items-start gap-2 text-xs text-slate-400 leading-relaxed">
+                  <span aria-hidden className="text-sky-400">🔒</span>
+                  <span>
+                    Your file isn&apos;t stored. We read its text to answer you, and only saved chats are
+                    kept, which you can delete anytime. Our AI provider (OpenAI) doesn&apos;t use this data
+                    to train its models.{" "}
+                    <a href="/privacy" className="text-sky-400 hover:text-sky-300 underline-offset-2 hover:underline">
+                      Privacy policy
+                    </a>
+                  </span>
+                </p>
               </div>
 
               {fileWarning && (
@@ -814,6 +852,41 @@ export default function GhostClient({
                     Maybe later
                   </button>
                 </div>
+              </div>
+            )}
+
+            {response && (checkingClaims || claims) && (
+              <div
+                className={`mt-6 w-full max-w-3xl rounded-2xl border p-4 text-sm ${
+                  checkingClaims
+                    ? "border-slate-700 bg-slate-900/60 text-slate-300"
+                    : claims && claims.length > 0
+                    ? "border-amber-500/40 bg-amber-500/10 text-amber-100"
+                    : "border-emerald-500/30 bg-emerald-500/10 text-emerald-100"
+                }`}
+              >
+                {checkingClaims ? (
+                  <p>Checking the rewrite against your original CV…</p>
+                ) : claims && claims.length > 0 ? (
+                  <>
+                    <p className="font-semibold mb-2">
+                      Check before you use this: these weren&apos;t in your original CV
+                    </p>
+                    <ul className="space-y-1.5 mb-2">
+                      {claims.map((c, i) => (
+                        <li key={i}>
+                          <span className="font-medium">{c.claim}</span>
+                          {c.where && <span className="text-amber-200/80"> — “{c.where}”</span>}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-amber-200/80 text-xs">
+                      Keep them only if they&apos;re true. Recruiters will ask about anything on your CV.
+                    </p>
+                  </>
+                ) : (
+                  <p>✓ Checked: no new skills, employers or numbers were added that aren&apos;t in your original CV.</p>
+                )}
               </div>
             )}
 
