@@ -93,6 +93,31 @@ function dbToChat(row: any): Chat {
   };
 }
 
+// CVs are remembered in this browser only (localStorage), per chat, so users can
+// reopen a chat or start a new one without re-uploading. Never sent to our database.
+type CvMemory = { text: string; name: string };
+
+function writeCvMemory(chatId: string, text: string, name: string) {
+  try {
+    const v = JSON.stringify({ text: text.slice(0, 12000), name });
+    localStorage.setItem(`ghostai_cv_${chatId}`, v);
+    localStorage.setItem("ghostai_cv_last", v);
+  } catch {
+    /* storage full or blocked: user can re-attach */
+  }
+}
+
+function readCvMemory(key: string): CvMemory | null {
+  try {
+    const raw = localStorage.getItem(key === "last" ? "ghostai_cv_last" : `ghostai_cv_${key}`);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    return typeof v?.text === "string" && v.text.trim() ? { text: v.text, name: String(v.name || "") } : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function GhostClient({
   initialPrompt = "",
 }: {
@@ -188,6 +213,15 @@ export default function GhostClient({
   const [docText, setDocText] = useState("");
   // Set when the CV + job ad were carried over from the free ATS checker.
   const [handoffLoaded, setHandoffLoaded] = useState(false);
+  // Name of a CV restored from browser memory (so users don't re-upload it).
+  const [rememberedCv, setRememberedCv] = useState<string | null>(null);
+  const [hasLastCv, setHasLastCv] = useState(false);
+
+  useEffect(() => {
+    try {
+      setHasLastCv(!!localStorage.getItem("ghostai_cv_last"));
+    } catch {}
+  }, []);
 
   useEffect(() => {
     try {
@@ -261,6 +295,7 @@ ${jd}`
   }, [session?.user?.email]);
 
   const resetComposer = () => {
+    setRememberedCv(null);
     setActiveChatId(null);
     setTask("");
     setResponse("");
@@ -293,14 +328,25 @@ ${jd}`
     setShowUpgradeBox(false);
     setLimitMeta(null);
     setDragActive(false);
-    setFileWarning(
-      chat.fileName
-        ? `Previously used file: ${chat.fileName}. Re-attach it if you want to run again.`
-        : ""
-    );
+    const mem = readCvMemory(chat.id);
+    if (mem) {
+      setDocText(mem.text);
+      setRememberedCv(mem.name || chat.fileName || "your CV");
+      setFileWarning("");
+    } else {
+      setRememberedCv(null);
+      setFileWarning(
+        chat.fileName
+          ? `Previously used file: ${chat.fileName}. Re-attach it if you want to run again.`
+          : ""
+      );
+    }
   };
 
   const deleteChat = async (id: string) => {
+    try {
+      localStorage.removeItem(`ghostai_cv_${id}`);
+    } catch {}
     setChats((prev) => prev.filter((c) => c.id !== id));
     if (activeChatId === id) resetComposer();
 
@@ -422,6 +468,10 @@ ${jd}`
         await handleFileSelected(file);
       }
 
+      // The CV used for this message (attached now, or remembered from before).
+      const usedDoc = docText ? docText.slice(0, 12000) : "";
+      const usedName = file?.name || rememberedCv || "";
+
       const taskToSend =
         task.trim() ||
         (file ? "Please review this document as my career coach and improve it." : "");
@@ -492,6 +542,7 @@ ${jd}`
         if (up.ok && upData?.chat) {
           const updated = dbToChat(upData.chat);
           setChats((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+          if (usedDoc) writeCvMemory(updated.id, usedDoc, usedName);
         }
       } else {
         const cr = await fetch("/api/chats", {
@@ -514,11 +565,20 @@ ${jd}`
           const created = dbToChat(crData.chat);
           setChats((prev) => [created, ...prev]);
           setActiveChatId(created.id);
+          if (usedDoc) writeCvMemory(created.id, usedDoc, usedName);
         }
       }
 
       setTask("");
-      await handleFileSelected(null);
+      if (usedDoc) {
+        // Keep the CV loaded for follow-ups instead of making the user re-attach it.
+        setFile(null);
+        setDocText(usedDoc);
+        setRememberedCv(usedName || "your CV");
+        setHasLastCv(true);
+      } else {
+        await handleFileSelected(null);
+      }
     } catch (err: any) {
       setResponse(err?.message || "Unknown error");
       console.error("GHOST SUBMIT ERROR:", err);
@@ -843,8 +903,8 @@ ${jd}`
                 <p className="mt-3 flex items-start gap-2 text-xs text-slate-400 leading-relaxed">
                   <span aria-hidden className="text-sky-400">🔒</span>
                   <span>
-                    Your file isn&apos;t stored. We read its text to answer you, and only saved chats are
-                    kept, which you can delete anytime. Our AI provider (OpenAI) doesn&apos;t use this data
+                    Your file isn&apos;t stored on our servers. To save you re-uploading, its text is
+                    remembered in this browser only. Saved chats are kept, and you can delete them anytime. Our AI provider (OpenAI) doesn&apos;t use this data
                     to train its models.{" "}
                     <a href="/privacy" className="text-sky-400 hover:text-sky-300 underline-offset-2 hover:underline">
                       Privacy policy
@@ -852,6 +912,42 @@ ${jd}`
                   </span>
                 </p>
               </div>
+
+              {rememberedCv && !handoffLoaded && !file && docText && (
+                <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-100">
+                  <span>
+                    📎 Using your CV: <span className="font-semibold">{rememberedCv}</span>. No need to attach it again.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDocText("");
+                      setRememberedCv(null);
+                    }}
+                    className="shrink-0 text-xs text-sky-300 hover:text-white underline"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
+
+              {!file && !docText && hasLastCv && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const mem = readCvMemory("last");
+                    if (!mem) {
+                      setHasLastCv(false);
+                      return;
+                    }
+                    setDocText(mem.text);
+                    setRememberedCv(mem.name || "your last CV");
+                  }}
+                  className="mt-3 w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-left text-sm text-slate-200 hover:bg-slate-800 transition"
+                >
+                  📎 Use my last CV <span className="text-slate-500">(saved in this browser)</span>
+                </button>
+              )}
 
               {handoffLoaded && !file && docText && (
                 <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-100">
