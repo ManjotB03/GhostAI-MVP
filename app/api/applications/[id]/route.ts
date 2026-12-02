@@ -37,6 +37,7 @@ export async function PUT(
       notes,
       sourceChatId,
       lastPromptedAt,
+      jobUrl,
     } = body || {};
 
     // Build an update object with only the fields that were provided,
@@ -48,6 +49,10 @@ export async function PUT(
     if (jobDescription !== undefined) update.job_description = jobDescription;
     if (cvVersion !== undefined) update.cv_version = cvVersion;
     if (notes !== undefined) update.notes = notes;
+    if (jobUrl !== undefined) {
+      update.job_url =
+        typeof jobUrl === "string" && /^https?:\/\//i.test(jobUrl.trim()) ? jobUrl.trim().slice(0, 1000) : null;
+    }
     if (sourceChatId !== undefined) update.source_chat_id = sourceChatId;
     if (matchScore !== undefined) update.match_score = matchScore;
     if (lastPromptedAt !== undefined) update.last_prompted_at = lastPromptedAt;
