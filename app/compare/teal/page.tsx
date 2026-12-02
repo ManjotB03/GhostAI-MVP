@@ -16,7 +16,7 @@ const ROWS: { feature: string; ghost: string; teal: string }[] = [
   { feature: "Free job tracker", ghost: "Up to 25 applications", teal: "Unlimited" },
   { feature: "AI CV / resume tailoring", ghost: "Yes (10 AI requests a day free, 45 on paid)", teal: "Yes; free plan has limited AI credits (e.g. 5 bullet credits), unlimited on Teal+" },
   { feature: "Job description keyword match / match score", ghost: "Yes", teal: "Yes (top 5 keywords free, all on Teal+)" },
-  { feature: "Flags skills or numbers the AI added that aren't in your CV", ghost: "Yes, after every rewrite", teal: "Not stated" },
+  { feature: "Flags skills, numbers or inflated wording the AI added that your CV doesn't support", ghost: "Yes, after every rewrite, with one-click fixes", teal: "Not stated" },
   { feature: "Proof-line builder (turns what you did into a result-led line)", ghost: "Yes", teal: "Not stated" },
   { feature: "Cover letters", ghost: "Yes, one click from a saved application", teal: "Yes (2 credits free, unlimited on Teal+)" },
   { feature: "Follow-up help", ghost: "7-day check-in on each application", teal: "Email templates for each job stage" },
@@ -77,7 +77,7 @@ export default function CompareTealPage() {
         <h2 className="text-2xl font-bold mb-3">Where GhostAI is stronger</h2>
         <ul className="space-y-3 text-slate-300 leading-relaxed mb-8">
           <li><strong className="text-white">You pay once.</strong> £19 covers 90 days with no renewal; Teal+ for the same period is $79 and recurs until you cancel.</li>
-          <li><strong className="text-white">No made-up skills.</strong> After every CV rewrite, GhostAI compares it with your original and flags any new skill, tool, employer or number for you to confirm.</li>
+          <li><strong className="text-white">No made-up skills.</strong> After every CV rewrite, GhostAI compares it with your original and flags any new skill, tool, employer or number, plus inflated wording like &quot;led&quot; when you only &quot;helped&quot;. Keep it if it&apos;s true, or fix it in one click.</li>
           <li><strong className="text-white">Proof, not just keywords.</strong> The proof-line builder turns what you actually did into a concrete, result-led CV line.</li>
           <li><strong className="text-white">A human option.</strong> If you&apos;d rather have it done for you, a person rewrites your CV in 48 hours.</li>
         </ul>
