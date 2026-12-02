@@ -14,7 +14,7 @@ type Cell = string;
 const ROWS: { feature: string; ghost: Cell; huntr: Cell }[] = [
   { feature: "Paid price", ghost: "£19 once for 90 days (no renewal), or £49 lifetime", huntr: "Pro: $40/month, $90 per 3 months, or $160 per 6 months" },
   { feature: "Subscription required for paid features", ghost: "No, one-off payments", huntr: "Yes, recurring billing" },
-  { feature: "Free job tracker", ghost: "Up to 25 applications", huntr: "Up to 100 jobs" },
+  { feature: "Free job tracker", ghost: "Unlimited", huntr: "Up to 100 jobs" },
   { feature: "AI CV / resume tailoring", ghost: "Yes (limited daily on free, more on paid)", huntr: "Yes on Pro; free plan has 2 tailored resumes" },
   { feature: "Flags skills, numbers or inflated wording the AI added that your CV doesn't support", ghost: "Yes, after every rewrite, with one-click fixes", huntr: "Not stated" },
   { feature: "Proof-line builder (turns what you did into a result-led line)", ghost: "Yes", huntr: "Not stated" },
@@ -34,7 +34,7 @@ export default function CompareHuntrPage() {
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5">GhostAI vs Huntr</h1>
         <p className="text-lg text-slate-300 leading-relaxed mb-4">
           <strong className="text-white">Short answer:</strong> choose Huntr if you want a Chrome extension
-          that clips jobs and autofills applications, and a larger free tracker. Choose GhostAI if you&apos;d
+          that clips jobs and autofills applications. Choose GhostAI if you&apos;d
           rather pay once instead of subscribing, and want your tailored CV checked so the AI never adds skills
           you don&apos;t have.
         </p>
@@ -70,14 +70,15 @@ export default function CompareHuntrPage() {
 
         <h2 className="text-2xl font-bold mt-14 mb-3">Where Huntr is stronger</h2>
         <p className="text-slate-300 leading-relaxed mb-8">
-          Huntr&apos;s Chrome extension saves jobs from job boards in one click and autofills applications, and its
-          free plan tracks up to 100 jobs. If you apply to very high volumes through job boards, that&apos;s a real
+          Huntr&apos;s Chrome extension saves jobs from job boards in one click and autofills applications.
+          If you apply to very high volumes through job boards, that&apos;s a real
           advantage.
         </p>
 
         <h2 className="text-2xl font-bold mb-3">Where GhostAI is stronger</h2>
         <ul className="space-y-3 text-slate-300 leading-relaxed mb-8">
           <li><strong className="text-white">You pay once.</strong> A job hunt has an end, so the £19 Job Hunt Pass covers 90 days with no subscription to cancel.</li>
+          <li><strong className="text-white">Unlimited free tracking.</strong> Track every job you apply to on the free plan; Huntr&apos;s free plan stops at 100.</li>
           <li><strong className="text-white">No made-up skills.</strong> After every CV rewrite, GhostAI compares it with your original and flags any new skill, tool, employer or number, plus inflated wording like &quot;led&quot; when you only &quot;helped&quot;. Keep it if it&apos;s true, or fix it in one click.</li>
           <li><strong className="text-white">Proof, not just keywords.</strong> The proof-line builder turns what you actually did into a concrete, result-led CV line.</li>
           <li><strong className="text-white">A human option.</strong> If you&apos;d rather have it done for you, a person rewrites your CV in 48 hours.</li>

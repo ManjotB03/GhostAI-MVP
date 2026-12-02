@@ -13,7 +13,7 @@ const CHECKED = "1 December 2026";
 const ROWS: { feature: string; ghost: string; teal: string }[] = [
   { feature: "Paid price", ghost: "£19 once for 90 days (no renewal), or £49 lifetime", teal: "Teal+: $13 per 7 days, $29 per 30 days, or $79 per 90 days" },
   { feature: "Subscription required for paid features", ghost: "No, one-off payments", teal: "Yes, recurring until you cancel" },
-  { feature: "Free job tracker", ghost: "Up to 25 applications", teal: "Unlimited" },
+  { feature: "Free job tracker", ghost: "Unlimited", teal: "Unlimited" },
   { feature: "AI CV / resume tailoring", ghost: "Yes (10 AI requests a day free, 45 on paid)", teal: "Yes; free plan has limited AI credits (e.g. 5 bullet credits), unlimited on Teal+" },
   { feature: "Job description keyword match / match score", ghost: "Yes", teal: "Yes (top 5 keywords free, all on Teal+)" },
   { feature: "Flags skills, numbers or inflated wording the AI added that your CV doesn't support", ghost: "Yes, after every rewrite, with one-click fixes", teal: "Not stated" },
@@ -33,8 +33,8 @@ export default function CompareTealPage() {
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-sky-400 mb-3">Comparison</p>
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5">GhostAI vs Teal</h1>
         <p className="text-lg text-slate-300 leading-relaxed mb-4">
-          <strong className="text-white">Short answer:</strong> choose Teal if you want a broad toolkit (unlimited
-          free job tracking, LinkedIn tools and a networking CRM). Choose GhostAI if you&apos;d rather pay once
+          <strong className="text-white">Short answer:</strong> choose Teal if you want a broad toolkit (LinkedIn
+          tools, a networking CRM and resume templates). Choose GhostAI if you&apos;d rather pay once
           instead of subscribing, and want your tailored CV checked so the AI never adds skills you don&apos;t have.
         </p>
         <p className="text-sm text-slate-500 mb-10">
@@ -69,7 +69,7 @@ export default function CompareTealPage() {
 
         <h2 className="text-2xl font-bold mt-14 mb-3">Where Teal is stronger</h2>
         <p className="text-slate-300 leading-relaxed mb-8">
-          Teal&apos;s free plan tracks unlimited jobs, and it has a wider set of tools, including LinkedIn profile
+          Teal has a wider set of tools, including LinkedIn profile
           and summary tools, a networking CRM, resume design templates and email templates for each stage of
           your search. If you want one large toolkit, that breadth is a real advantage.
         </p>

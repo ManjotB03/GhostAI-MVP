@@ -81,7 +81,7 @@ const FAQS = [
   },
   {
     q: "Is it free?",
-    a: "Yes. The free plan includes 10 AI requests a day, CV feedback, a match score, and tracking for up to 25 applications. The ATS checker works without an account at all.",
+    a: "Yes. The free plan includes 10 AI requests a day, CV feedback, a match score, and unlimited application tracking. The ATS checker works without an account at all.",
   },
   {
     q: "Will GhostAI get me interviews?",
@@ -340,7 +340,7 @@ export default function HomePage() {
               </div>
 
               <p className="text-sm text-slate-400">
-                No card needed. Free plan includes 10 AI requests a day and tracking for 25 applications.
+                No card needed. Free plan includes 10 AI requests a day and unlimited job tracking.
               </p>
             </div>
 
@@ -529,7 +529,7 @@ export default function HomePage() {
               <p className="text-sm font-semibold text-slate-400 mb-1">Free</p>
               <p className="text-4xl font-extrabold mb-5">£0</p>
               <ul className="space-y-3 text-slate-300 mb-7">
-                {["10 AI requests a day", "CV feedback, match score and rewrites", "Track up to 25 applications", "Free ATS checker"].map((f) => (
+                {["10 AI requests a day", "CV feedback, match score and rewrites", "Unlimited application tracking", "Free ATS checker"].map((f) => (
                   <li key={f} className="flex gap-3"><Check className="text-slate-500 shrink-0" />{f}</li>
                 ))}
               </ul>
@@ -547,7 +547,7 @@ export default function HomePage() {
                 £19<span className="text-base font-medium text-slate-400"> once · 90 days</span>
               </p>
               <ul className="space-y-3 text-slate-300 mb-7">
-                {["45 AI requests a day", "Unlimited application tracking", "Cover letters, proof lines, interview practice", "No renewal, nothing to cancel"].map((f) => (
+                {["45 AI requests a day", "Everything in Free, with more AI each day", "Cover letters, proof lines, interview practice", "No renewal, nothing to cancel"].map((f) => (
                   <li key={f} className="flex gap-3"><Check className="text-sky-400 shrink-0" />{f}</li>
                 ))}
               </ul>
