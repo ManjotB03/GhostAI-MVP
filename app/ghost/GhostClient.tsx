@@ -217,6 +217,21 @@ export default function GhostClient({
   // Name of a CV restored from browser memory (so users don't re-upload it).
   const [rememberedCv, setRememberedCv] = useState<string | null>(null);
   const [hasLastCv, setHasLastCv] = useState(false);
+  // Progress feedback while the AI works, and a jump to the result when it lands,
+  // so a 20-30s request never looks like nothing happened.
+  const [loadingSecs, setLoadingSecs] = useState(0);
+  const outputRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!loading) return;
+    setLoadingSecs(0);
+    const t = setInterval(() => setLoadingSecs((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [loading]);
+  useEffect(() => {
+    if (!loading && response) {
+      outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [loading, response]);
 
   useEffect(() => {
     try {
@@ -1010,8 +1025,30 @@ ${jd}`
               disabled={loading || extracting}
               className="bg-sky-600 hover:bg-sky-700 text-white px-6 py-3 rounded-lg mb-4 disabled:opacity-70"
             >
-              {loading ? (file ? "Analyzing CV..." : "Thinking...") : file ? "Analyze CV" : "Submit"}
+              {loading ? (file || docText ? "Working on your CV..." : "Thinking...") : file ? "Analyze CV" : "Submit"}
             </motion.button>
+
+            {loading && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mb-6 w-full max-w-xl flex items-center gap-3 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-100"
+              >
+                <span className="h-4 w-4 shrink-0 rounded-full border-2 border-sky-300 border-t-transparent animate-spin" />
+                <span>
+                  {mode === "career" && (file || docText)
+                    ? loadingSecs < 8
+                      ? "Reading your CV and the job ad..."
+                      : loadingSecs < 20
+                        ? "Tailoring your CV to the job..."
+                        : "Nearly there. Checking the result..."
+                    : "Working on it..."}{" "}
+                  <span className="text-sky-300/70">
+                    {loadingSecs}s · usually 15-30s. Your result will appear below.
+                  </span>
+                </span>
+              </div>
+            )}
 
             {showUpgradeBox && (
               <div className="mt-2 mb-6 w-full max-w-2xl rounded-2xl border border-sky-500/40 bg-sky-500/10 p-5 text-center">
@@ -1104,7 +1141,7 @@ ${jd}`
             )}
 
             {response && (
-              <div className="mt-6 p-5 w-full max-w-3xl bg-slate-800 rounded-2xl border border-slate-700">
+              <div ref={outputRef} className="mt-6 p-5 w-full max-w-3xl bg-slate-800 rounded-2xl border border-slate-700 scroll-mt-6">
                 <div className="flex items-center justify-between gap-3 mb-4">
                   <div className="text-sm text-slate-300">Output (Markdown)</div>
                   <div className="flex flex-wrap items-center justify-end gap-2">
