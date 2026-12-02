@@ -15,7 +15,7 @@ function Tick() {
 const FAQS = [
   {
     q: "Can I use GhostAI for free?",
-    a: "Yes. The free plan includes 10 AI requests a day, CV feedback, a match score and tracking for up to 25 applications. The ATS checker works without an account at all.",
+    a: "Yes. The free plan includes 10 AI requests a day, CV feedback, a match score and unlimited application tracking. The ATS checker works without an account at all.",
   },
   {
     q: "Why one-off passes instead of a subscription?",
@@ -105,7 +105,7 @@ export default function PricingPage() {
             <ul className="space-y-2.5 text-slate-300 text-sm mb-6 flex-1">
               <li className="flex gap-2"><Tick />10 AI requests a day</li>
               <li className="flex gap-2"><Tick />CV feedback, match score, rewrites</li>
-              <li className="flex gap-2"><Tick />Track up to 25 applications</li>
+              <li className="flex gap-2"><Tick />Unlimited application tracking</li>
               <li className="flex gap-2"><Tick />Free ATS checker</li>
             </ul>
             <Link
@@ -127,7 +127,7 @@ export default function PricingPage() {
             <p className="text-slate-400 text-sm mb-5">One payment · 90 days · no renewal</p>
             <ul className="space-y-2.5 text-slate-300 text-sm mb-6 flex-1">
               <li className="flex gap-2"><Tick />45 AI requests a day</li>
-              <li className="flex gap-2"><Tick />Unlimited application tracking</li>
+              <li className="flex gap-2"><Tick />Everything in Free, with more AI each day</li>
               <li className="flex gap-2"><Tick />Cover letters and proof lines</li>
               <li className="flex gap-2"><Tick />Interview mock mode</li>
               <li className="flex gap-2"><Tick />Flags anything added that isn&apos;t in your CV</li>

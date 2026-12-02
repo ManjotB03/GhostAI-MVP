@@ -9,9 +9,8 @@ export const runtime = "nodejs";
 
 const VALID_STATUSES = ["saved", "applied", "interview", "offer", "rejected", "no_response"];
 
-// Free users can track a limited number of applications; paid tiers are unlimited.
-const FREE_APPLICATION_LIMIT = 25;
-
+// Application tracking is unlimited on every plan (free included). The tracker is
+// what brings people back; paid plans sell on daily AI requests instead.
 
 // GET /api/applications -> list the signed-in user's applications, newest first
 export async function GET() {
@@ -29,7 +28,7 @@ export async function GET() {
       .select("*")
       .eq("email", email)
       .order("created_at", { ascending: false })
-      .limit(500);
+      .limit(2000);
 
     if (error) {
       return NextResponse.json(
@@ -38,7 +37,7 @@ export async function GET() {
       );
     }
 
-    // Tell the client the user's tier + cap so it can show usage / upgrade UI.
+    // Tell the client the user's tier. Tracking has no cap on any tier.
     const isOwner = OWNER_EMAIL.some((e) => e.toLowerCase() === email);
 
     const { data: userRow } = await supabaseServer
@@ -48,13 +47,11 @@ export async function GET() {
       .maybeSingle();
 
     const tier = isOwner ? "owner" : effectiveTier(userRow);
-    const unlimited = tier !== "free";
-
     return NextResponse.json({
       applications: data || [],
       tier,
-      unlimited,
-      limit: unlimited ? null : FREE_APPLICATION_LIMIT,
+      unlimited: true,
+      limit: null,
     });
   } catch (err: any) {
     return NextResponse.json(
@@ -91,59 +88,6 @@ export async function POST(req: Request) {
       ? String(status)
       : "saved";
 
-    // --- Free-tier cap enforcement -------------------------------------
-    // Owners and paid tiers are unlimited. Free users are capped.
-    const isOwner = OWNER_EMAIL.some((e) => e.toLowerCase() === email);
-
-    if (!isOwner) {
-      const { data: userRow, error: userErr } = await supabaseServer
-        .from("app_users")
-        .select(TIER_COLUMNS)
-        .eq("email", email)
-        .maybeSingle();
-
-      if (userErr) {
-        return NextResponse.json(
-          { error: "User read error", details: userErr.message },
-          { status: 500 }
-        );
-      }
-
-      const tier = effectiveTier(userRow);
-
-      if (tier === "free") {
-        const { count, error: countErr } = await supabaseServer
-          .from("job_applications")
-          .select("id", { count: "exact", head: true })
-          .eq("email", email);
-
-        if (countErr) {
-          return NextResponse.json(
-            { error: "Count error", details: countErr.message },
-            { status: 500 }
-          );
-        }
-
-        const used = count ?? 0;
-
-        if (used >= FREE_APPLICATION_LIMIT) {
-          return NextResponse.json(
-            {
-              error: "LIMIT_REACHED",
-              limitReached: true,
-              upgradeRequired: true,
-              tier,
-              used,
-              limit: FREE_APPLICATION_LIMIT,
-              message:
-                "You've reached the free limit for tracked applications. Upgrade to Pro to track unlimited jobs.",
-            },
-            { status: 402 }
-          );
-        }
-      }
-    }
-    // -------------------------------------------------------------------
 
     const { data, error } = await supabaseServer
       .from("job_applications")
