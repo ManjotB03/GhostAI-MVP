@@ -9,6 +9,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
+import { downloadPdf, downloadWord } from "@/lib/exportDoc";
 
 type Mode = "career" | "interview_mock";
 
@@ -1106,7 +1107,7 @@ ${jd}`
               <div className="mt-6 p-5 w-full max-w-3xl bg-slate-800 rounded-2xl border border-slate-700">
                 <div className="flex items-center justify-between gap-3 mb-4">
                   <div className="text-sm text-slate-300">Output (Markdown)</div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2">
                     <button
                       type="button"
                       disabled={savingApplication || applicationSaved}
@@ -1153,6 +1154,22 @@ ${jd}`
                       className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm transition"
                     >
                       Copy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadWord(response, `CV${effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`)}
+                      className="px-4 py-2 rounded-lg border border-slate-600 hover:bg-slate-700 text-white text-sm transition"
+                      title="Download as a Word document (opens in Word, Google Docs or Pages)"
+                    >
+                      Word
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadPdf(response, `CV${effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`)}
+                      className="px-4 py-2 rounded-lg border border-slate-600 hover:bg-slate-700 text-white text-sm transition"
+                      title="Save as PDF (choose 'Save as PDF' in the print window)"
+                    >
+                      PDF
                     </button>
                   </div>
                 </div>

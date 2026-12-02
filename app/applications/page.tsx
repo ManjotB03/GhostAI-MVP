@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
+import { downloadPdf, downloadWord } from "@/lib/exportDoc";
 
 type Status = "saved" | "applied" | "interview" | "offer" | "rejected" | "no_response";
 
@@ -597,6 +598,18 @@ export default function ApplicationsPage() {
                     className="rounded-lg bg-sky-500 hover:bg-sky-400 px-4 py-2 text-sm font-semibold text-slate-950"
                   >
                     {coverCopied ? "Copied" : "Copy letter"}
+                  </button>
+                  <button
+                    onClick={() => downloadWord(coverText, `Cover letter${coverFor?.company ? ` - ${coverFor.company}` : coverFor?.role_title ? ` - ${coverFor.role_title}` : ""}`)}
+                    className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
+                  >
+                    Word
+                  </button>
+                  <button
+                    onClick={() => downloadPdf(coverText, `Cover letter${coverFor?.company ? ` - ${coverFor.company}` : coverFor?.role_title ? ` - ${coverFor.role_title}` : ""}`)}
+                    className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
+                  >
+                    PDF
                   </button>
                   <button
                     onClick={() => writeCoverLetter(coverFor)}
