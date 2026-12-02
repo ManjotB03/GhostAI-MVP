@@ -20,7 +20,7 @@ const ROWS: { feature: string; ghost: Cell; huntr: Cell }[] = [
   { feature: "Proof-line builder (turns what you did into a result-led line)", ghost: "Yes", huntr: "Not stated" },
   { feature: "Cover letters", ghost: "Yes, one click from a saved application", huntr: "Yes, unlimited on Pro" },
   { feature: "Follow-up reminder after you apply", ghost: "Yes, 7-day check-in", huntr: "Not stated on pricing page" },
-  { feature: "Interview practice", ghost: "Yes, interview mock mode", huntr: "Not stated on pricing page" },
+  { feature: "Interview prep and practice", ghost: "Yes: one-click prep per application (likely questions, answer points from your CV) plus mock interviews", huntr: "Not stated on pricing page" },
   { feature: "Chrome extension to clip jobs and autofill applications", ghost: "No", huntr: "Yes" },
   { feature: "Free ATS checker without signing up", ghost: "Yes", huntr: "Not stated" },
   { feature: "CV rewritten by a real person", ghost: "Yes, £49 (includes lifetime access)", huntr: "Not stated" },
