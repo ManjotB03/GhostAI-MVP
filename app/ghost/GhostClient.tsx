@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import ModernLayout from "../components/ModernLayout";
 import ProofLineBuilder from "../components/ProofLineBuilder";
+import GettingStarted from "../components/GettingStarted";
 import { motion } from "framer-motion";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -707,6 +708,8 @@ ${jd}`
                 </button>
               ))}
             </div>
+
+            <GettingStarted tailored={!!response || chats.length > 0} savedNow={applicationSaved} />
 
             <ProofLineBuilder targetRole={effectiveTargetRole} />
 
