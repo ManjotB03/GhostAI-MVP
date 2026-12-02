@@ -131,6 +131,32 @@ export default function GhostClient({
 
   const [extracting, setExtracting] = useState(false);
   const [docText, setDocText] = useState("");
+  // Set when the CV + job ad were carried over from the free ATS checker.
+  const [handoffLoaded, setHandoffLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("ghostai_handoff");
+      if (!raw) return;
+      localStorage.removeItem("ghostai_handoff");
+      const h = JSON.parse(raw);
+      const fresh = typeof h?.ts === "number" && Date.now() - h.ts < 24 * 60 * 60 * 1000;
+      if (!fresh || typeof h?.cv !== "string" || !h.cv.trim()) return;
+      setDocText(h.cv.slice(0, 12000));
+      const jd = typeof h.jd === "string" ? h.jd.trim().slice(0, 6000) : "";
+      setTask(
+        jd
+          ? `Tailor my CV to this job description. Use only my real experience, add the missing keywords where they're true, and rewrite weak bullet points to match the role.
+
+Job description:
+${jd}`
+          : "Tailor my CV for the role I'm targeting. Use only my real experience and rewrite weak bullet points."
+      );
+      setHandoffLoaded(true);
+    } catch {
+      /* ignore bad or blocked storage */
+    }
+  }, []);
   const [docPreview, setDocPreview] = useState("");
   const [docStats, setDocStats] = useState<{ chars: number; words: number } | null>(null);
   const [fileWarning, setFileWarning] = useState("");
@@ -780,6 +806,25 @@ export default function GhostClient({
                   </span>
                 </p>
               </div>
+
+              {handoffLoaded && !file && docText && (
+                <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-100">
+                  <span>
+                    ✓ Your CV and job ad from the ATS check are loaded. Press send to get your tailored CV.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDocText("");
+                      setTask("");
+                      setHandoffLoaded(false);
+                    }}
+                    className="shrink-0 text-xs text-sky-300 hover:text-white underline"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
 
               {fileWarning && (
                 <div className="mt-3 text-sm bg-yellow-900/40 border border-yellow-700 text-yellow-200 p-3 rounded-lg">

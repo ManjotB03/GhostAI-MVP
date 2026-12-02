@@ -2,10 +2,27 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import EmailCapture from "../components/EmailCapture";
 
 export default function ATSCheckerPage() {
+  const { status: authStatus } = useSession();
+
+  // Carry the CV + job ad into the CV coach so the user doesn't paste them again.
+  // Stored only in this browser (localStorage), read once by the CV coach.
+  const continueToCoach = () => {
+    try {
+      localStorage.setItem(
+        "ghostai_handoff",
+        JSON.stringify({ cv: cv.slice(0, 12000), jd: jobDescription.slice(0, 6000), ts: Date.now() })
+      );
+    } catch {
+      /* storage blocked: the user can still paste manually */
+    }
+    window.location.href = authStatus === "authenticated" ? "/ghost" : "/signup?next=/ghost";
+  };
+
   const [cv, setCv] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [loading, setLoading] = useState(false);
@@ -258,14 +275,15 @@ export default function ATSCheckerPage() {
 
             {/* CTA */}
             <div className="mt-12 text-center">
-              <Link
-                href="/signup"
-                className="inline-block bg-sky-500 hover:bg-sky-600 transition px-8 py-4 rounded-2xl font-bold text-white text-lg shadow-lg shadow-sky-500/20"
+              <button
+                type="button"
+                onClick={continueToCoach}
+                className="inline-block bg-sky-500 hover:bg-sky-400 transition px-8 py-4 rounded-2xl font-bold text-slate-950 text-lg shadow-lg shadow-sky-500/20"
               >
-                Want a full CV rewrite? Try GhostAI free →
-              </Link>
+                Tailor my CV for this job →
+              </button>
               <p className="text-sm text-slate-400 mt-3">
-                Free account also unlocks application tracking and interview prep.
+                Free account. Your CV and this job ad come with you, so there&apos;s nothing to paste again.
               </p>
             </div>
           </div>
