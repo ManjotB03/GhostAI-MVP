@@ -82,12 +82,17 @@ export async function POST(req: Request) {
       cvVersion,
       notes,
       sourceChatId,
+      jobUrl,
     } = body || {};
 
     const safeStatus = VALID_STATUSES.includes(String(status))
       ? String(status)
       : "saved";
 
+    // Only http(s) links; added to the row only when present, so saving still
+    // works before the job_url column migration has been run.
+    const safeJobUrl =
+      typeof jobUrl === "string" && /^https?:\/\//i.test(jobUrl.trim()) ? jobUrl.trim().slice(0, 1000) : null;
 
     const { data, error } = await supabaseServer
       .from("job_applications")
@@ -103,6 +108,7 @@ export async function POST(req: Request) {
         notes: notes ?? null,
         source_chat_id: sourceChatId ?? null,
         applied_at: safeStatus === "applied" ? new Date().toISOString() : null,
+        ...(safeJobUrl ? { job_url: safeJobUrl } : {}),
       })
       .select("*")
       .single();

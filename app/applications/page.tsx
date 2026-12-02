@@ -19,6 +19,7 @@ type Application = {
   match_score: number | null;
   cv_version: string | null;
   notes: string | null;
+  job_url?: string | null;
   applied_at: string | null;
   last_prompted_at: string | null;
   created_at: string;
@@ -131,6 +132,41 @@ export default function ApplicationsPage() {
   const [roleTitle, setRoleTitle] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [saving, setSaving] = useState(false);
+  // Job link: stored on the card, and can auto-fill the form from the job ad.
+  const [jobUrl, setJobUrl] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importMsg, setImportMsg] = useState("");
+
+  const importFromUrl = async () => {
+    const url = jobUrl.trim();
+    if (!url || importing) return;
+    setImporting(true);
+    setImportMsg("");
+    try {
+      const res = await fetch("/api/job-from-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setImportMsg(data?.error || "We couldn't read that page. Paste the job description instead.");
+        return;
+      }
+      if (data?.roleTitle) setRoleTitle(data.roleTitle);
+      if (data?.company) setCompany(data.company);
+      if (data?.jobDescription) setJobDescription(data.jobDescription);
+      setImportMsg(
+        data?.partial
+          ? "Filled what we could. The description looks short, so paste the full ad if you have it."
+          : "Filled from the job ad. Check it looks right."
+      );
+    } catch {
+      setImportMsg("We couldn't read that page. Paste the job description instead.");
+    } finally {
+      setImporting(false);
+    }
+  };
 
   // Load applications
   useEffect(() => {
@@ -185,6 +221,7 @@ export default function ApplicationsPage() {
           company: company.trim() || null,
           roleTitle: roleTitle.trim() || null,
           jobDescription: jobDescription.trim() || null,
+          jobUrl: jobUrl.trim() || null,
           status: "saved",
         }),
       });
@@ -194,6 +231,8 @@ export default function ApplicationsPage() {
         setCompany("");
         setRoleTitle("");
         setJobDescription("");
+        setJobUrl("");
+        setImportMsg("");
         setShowAdd(false);
       } else if (res.status === 402 || data?.limitReached) {
         setShowAdd(false);
@@ -457,6 +496,31 @@ export default function ApplicationsPage() {
         {/* Add form */}
         {showAdd && (
           <div className="mb-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+            <div className="flex flex-col sm:flex-row gap-3 mb-2">
+              <input
+                value={jobUrl}
+                onChange={(e) => setJobUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") importFromUrl();
+                }}
+                type="url"
+                inputMode="url"
+                placeholder="Job link (optional), e.g. https://jobs.example.com/data-engineer"
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white outline-none focus:border-sky-500"
+              />
+              <button
+                type="button"
+                onClick={importFromUrl}
+                disabled={!jobUrl.trim() || importing}
+                className="px-5 py-3 rounded-xl border border-sky-500/50 text-sky-200 hover:bg-sky-500/10 disabled:opacity-50 font-semibold transition whitespace-nowrap"
+              >
+                {importing ? "Reading the ad..." : "Fill from link"}
+              </button>
+            </div>
+            <p className={`text-xs mb-3 ${importMsg ? "text-slate-300" : "text-slate-500"}`}>
+              {importMsg ||
+                "Works with most company career pages. Some job boards (like LinkedIn) block this, so paste the description instead."}
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
               <input
                 value={roleTitle}
@@ -560,6 +624,16 @@ export default function ApplicationsPage() {
                       </p>
                       {a.company && (
                         <p className="text-sm text-slate-400 mb-2">{a.company}</p>
+                      )}
+                      {a.job_url && (
+                        <a
+                          href={a.job_url}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          className="inline-block text-xs text-sky-300 hover:text-sky-200 mb-2"
+                        >
+                          Open job ad ↗
+                        </a>
                       )}
 
                       {typeof a.match_score === "number" && (
