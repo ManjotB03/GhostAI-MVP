@@ -112,6 +112,60 @@ export default function GhostClient({
   // "New claims" check: facts in the AI rewrite that weren't in the original CV.
   const [claims, setClaims] = useState<{ claim: string; where: string }[] | null>(null);
   const [checkingClaims, setCheckingClaims] = useState(false);
+  const [confirmedClaims, setConfirmedClaims] = useState<string[]>([]);
+  const [fixingClaim, setFixingClaim] = useState<string | null>(null);
+
+  // Compare a rewrite with the original CV and list anything new or inflated.
+  const runClaimsCheck = (rewritten: string) => {
+    setClaims(null);
+    setConfirmedClaims([]);
+    if (!docText || !rewritten) return;
+    setCheckingClaims(true);
+    fetch("/api/check-claims", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ original: docText.slice(0, 12000), rewritten: rewritten.slice(0, 12000) }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setClaims(Array.isArray(d?.newClaims) ? d.newClaims : null))
+      .catch(() => setClaims(null))
+      .finally(() => setCheckingClaims(false));
+  };
+
+  // Ask the AI to correct one flagged claim in the current CV, then re-check.
+  const fixClaim = async (c: { claim: string; where: string }) => {
+    if (fixingClaim) return;
+    setFixingClaim(c.claim);
+    try {
+      const task = [
+        "Below is my tailored CV. One part is not supported by my original CV (attached).",
+        `Problem: ${c.claim}${c.where ? ` (in: "${c.where}")` : ""}.`,
+        "Rewrite only that part so it matches what my original CV actually says (same strength, no invented facts or numbers).",
+        "Change nothing else. Return the full corrected CV only.",
+        "",
+        "Tailored CV:",
+        response.slice(0, 10000),
+      ].join("\n");
+      const res = await fetch("/api/ghost", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task, mode: "career", targetRole: effectiveTargetRole, docText: docText.slice(0, 12000) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.result) {
+        alert(data?.message || data?.error || "Couldn't fix that right now. Please try again.");
+        return;
+      }
+      const fixed = String(data.result).trim();
+      setResponse(fixed);
+      setApplicationSaved(false);
+      runClaimsCheck(fixed);
+    } catch {
+      alert("Couldn't fix that right now. Please try again.");
+    } finally {
+      setFixingClaim(null);
+    }
+  };
   const [savingApplication, setSavingApplication] = useState(false);
   const [applicationSaved, setApplicationSaved] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -413,18 +467,7 @@ ${jd}`
 
       // Safety check: flag anything the rewrite added that isn't in the original CV.
       setClaims(null);
-      if (docText && cleaned && mode === "career") {
-        setCheckingClaims(true);
-        fetch("/api/check-claims", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ original: docText.slice(0, 12000), rewritten: cleaned.slice(0, 12000) }),
-        })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((d) => setClaims(Array.isArray(d?.newClaims) ? d.newClaims : null))
-          .catch(() => setClaims(null))
-          .finally(() => setCheckingClaims(false));
-      }
+      if (mode === "career") runClaimsCheck(cleaned);
       setApplicationSaved(false);
 
       const title = makeTitle(taskToSend, file?.name);
@@ -921,12 +964,37 @@ ${jd}`
                       Check before you use this: these weren&apos;t in your original CV
                     </p>
                     <ul className="space-y-1.5 mb-2">
-                      {claims.map((c, i) => (
-                        <li key={i}>
-                          <span className="font-medium">{c.claim}</span>
-                          {c.where && <span className="text-amber-200/80"> — “{c.where}”</span>}
-                        </li>
-                      ))}
+                      {claims.map((c, i) => {
+                        const ok = confirmedClaims.includes(c.claim);
+                        return (
+                          <li key={i} className={`rounded-lg p-2 ${ok ? "opacity-60" : "bg-amber-500/5"}`}>
+                            <div>
+                              {ok && <span className="mr-1">✓</span>}
+                              <span className={`font-medium ${ok ? "line-through" : ""}`}>{c.claim}</span>
+                              {c.where && <span className="text-amber-200/80"> — “{c.where}”</span>}
+                            </div>
+                            {!ok && (
+                              <div className="mt-1.5 flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmedClaims((prev) => [...prev, c.claim])}
+                                  className="text-xs rounded-md border border-amber-400/40 px-2 py-1 hover:bg-amber-400/10"
+                                >
+                                  It&apos;s true, keep it
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={!!fixingClaim}
+                                  onClick={() => fixClaim(c)}
+                                  className="text-xs rounded-md bg-amber-400 text-slate-950 font-semibold px-2 py-1 hover:bg-amber-300 disabled:opacity-60"
+                                >
+                                  {fixingClaim === c.claim ? "Fixing…" : "Fix it"}
+                                </button>
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                     <p className="text-amber-200/80 text-xs">
                       Keep them only if they&apos;re true. Recruiters will ask about anything on your CV.
