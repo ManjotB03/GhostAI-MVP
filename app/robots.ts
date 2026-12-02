@@ -5,7 +5,9 @@ export default function robots(): MetadataRoute.Robots {
         rules: {
             userAgent: "*",
             allow: "/",
+            // Signed-in app pages and APIs: nothing useful for search results.
+            disallow: ["/api/", "/ghost", "/applications", "/success"],
         },
-        sitemap: "https://www.ghostaicorp.com/sitemap.xml", 
+        sitemap: "https://www.ghostaicorp.com/sitemap.xml",
     };
 }
