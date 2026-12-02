@@ -59,6 +59,15 @@ export default function PrivacyPage() {
               reviewing and editing any AI-generated suggestions before using
               them.
             </p>
+            <p className="mt-3">
+              <strong className="text-white">Where your CV is kept.</strong> Uploaded files are not stored
+              on our servers. To save you re-uploading, the text of your CV is remembered in your own browser
+              (local storage) and is removed when you delete the chat it belongs to or clear your browser data.
+              If you choose &quot;Save to my account&quot;, the text of that CV is stored with your account so
+              you can use it on any device. This only happens when you ask for it, and you can remove it at
+              any time with &quot;Remove from account&quot;, which deletes it from our servers. A tailored CV
+              you save to the application tracker is stored with that application until you delete it.
+            </p>
           </section>
 
           <section>

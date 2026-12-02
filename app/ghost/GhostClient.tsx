@@ -239,6 +239,55 @@ export default function GhostClient({
     } catch {}
   }, []);
 
+  // Opt-in CV saved to the account (any device). Only stored if the user asks.
+  const [accountCv, setAccountCv] = useState<{ text: string; name: string } | null>(null);
+  const [accountCvBusy, setAccountCvBusy] = useState(false);
+  const [accountCvMsg, setAccountCvMsg] = useState("");
+  useEffect(() => {
+    fetch("/api/saved-cv")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setAccountCv(d?.cv ? { text: d.cv.text, name: d.cv.name } : null))
+      .catch(() => {});
+  }, []);
+
+  const saveCvToAccount = async () => {
+    if (!docText || accountCvBusy) return;
+    setAccountCvBusy(true);
+    setAccountCvMsg("");
+    const name = file?.name || rememberedCv || "Your CV";
+    try {
+      const res = await fetch("/api/saved-cv", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: docText.slice(0, 12000), name }),
+      });
+      const d = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(d?.error || "Couldn't save your CV right now.");
+      setAccountCv({ text: docText.slice(0, 12000), name });
+      setAccountCvMsg("Saved to your account. It's now available on any device you sign in on.");
+    } catch (e: any) {
+      setAccountCvMsg(e?.message || "Couldn't save your CV right now.");
+    } finally {
+      setAccountCvBusy(false);
+    }
+  };
+
+  const removeCvFromAccount = async () => {
+    if (accountCvBusy) return;
+    setAccountCvBusy(true);
+    setAccountCvMsg("");
+    try {
+      const res = await fetch("/api/saved-cv", { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      setAccountCv(null);
+      setAccountCvMsg("Removed from your account. It's no longer stored on our servers.");
+    } catch {
+      setAccountCvMsg("Couldn't remove it right now. Please try again.");
+    } finally {
+      setAccountCvBusy(false);
+    }
+  };
+
   useEffect(() => {
     try {
       const raw = localStorage.getItem("ghostai_handoff");
@@ -919,8 +968,8 @@ ${jd}`
                 <p className="mt-3 flex items-start gap-2 text-xs text-slate-400 leading-relaxed">
                   <span aria-hidden className="text-sky-400">🔒</span>
                   <span>
-                    Your file isn&apos;t stored on our servers. To save you re-uploading, its text is
-                    remembered in this browser only. Saved chats are kept, and you can delete them anytime. Our AI provider (OpenAI) doesn&apos;t use this data
+                    Your CV isn&apos;t stored on our servers unless you choose &quot;Save to my account&quot;.
+                    Otherwise its text is remembered in this browser only. Saved chats are kept, and you can delete them anytime. Our AI provider (OpenAI) doesn&apos;t use this data
                     to train its models.{" "}
                     <a href="/privacy" className="text-sky-400 hover:text-sky-300 underline-offset-2 hover:underline">
                       Privacy policy
@@ -964,6 +1013,50 @@ ${jd}`
                   📎 Use my last CV <span className="text-slate-500">(saved in this browser)</span>
                 </button>
               )}
+
+              {!file && !docText && accountCv && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDocText(accountCv.text);
+                    setRememberedCv(accountCv.name || "your saved CV");
+                  }}
+                  className="mt-3 w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-left text-sm text-slate-200 hover:bg-slate-800 transition"
+                >
+                  ☁️ Use my saved CV <span className="text-slate-500">({accountCv.name}, from your account)</span>
+                </button>
+              )}
+
+              {docText && !handoffLoaded && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                  {accountCv && accountCv.text === docText.slice(0, 12000) ? (
+                    <>
+                      <span>☁️ This CV is saved to your account, so it works on any device.</span>
+                      <button
+                        type="button"
+                        onClick={removeCvFromAccount}
+                        disabled={accountCvBusy}
+                        className="text-slate-400 hover:text-red-300 underline disabled:opacity-50"
+                      >
+                        {accountCvBusy ? "Removing..." : "Remove from account"}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span>Want this CV on your phone or another computer?</span>
+                      <button
+                        type="button"
+                        onClick={saveCvToAccount}
+                        disabled={accountCvBusy}
+                        className="text-sky-300 hover:text-white underline disabled:opacity-50"
+                      >
+                        {accountCvBusy ? "Saving..." : accountCv ? "☁️ Replace my saved CV with this one" : "☁️ Save to my account"}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+              {accountCvMsg && <p className="mt-1 text-xs text-slate-300">{accountCvMsg}</p>}
 
               {handoffLoaded && !file && docText && (
                 <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-100">
