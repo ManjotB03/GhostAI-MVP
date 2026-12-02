@@ -50,6 +50,60 @@ function daysSince(iso: string | null): number | null {
   return Math.floor((Date.now() - then) / (1000 * 60 * 60 * 24));
 }
 
+// Free-text notes on a card (recruiter name, interview date, salary...). Saves on blur.
+function NoteField({ value, onSave }: { value: string | null; onSave: (v: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value || "");
+
+  useEffect(() => {
+    if (!editing) setDraft(value || "");
+  }, [value, editing]);
+
+  if (!editing) {
+    return value ? (
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        title="Edit note"
+        className="w-full text-left text-xs text-slate-300 bg-slate-950/60 border border-slate-800 rounded-lg px-2 py-1.5 mb-2 whitespace-pre-wrap break-words hover:border-slate-600 transition"
+      >
+        {value}
+      </button>
+    ) : (
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        className="text-[11px] text-slate-500 hover:text-slate-300 mb-2 transition"
+      >
+        + Add note
+      </button>
+    );
+  }
+
+  const finish = () => {
+    setEditing(false);
+    const next = draft.trim().slice(0, 2000);
+    if (next !== (value || "")) onSave(next);
+  };
+
+  return (
+    <textarea
+      autoFocus
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={finish}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          setDraft(value || "");
+          setEditing(false);
+        }
+      }}
+      placeholder="Recruiter, interview date, salary, next step..."
+      className="w-full min-h-[70px] text-xs rounded-lg bg-slate-950 border border-sky-500 text-slate-100 px-2 py-1.5 mb-2 outline-none"
+    />
+  );
+}
+
 export default function ApplicationsPage() {
   const { data: session, status: authStatus } = useSession();
 
@@ -183,6 +237,20 @@ export default function ApplicationsPage() {
       });
     } catch {
       setError("Could not save. Refresh to resync.");
+    }
+  };
+
+  const saveNotes = async (id: string, notes: string) => {
+    setApps((prev) => prev.map((a) => (a.id === id ? { ...a, notes: notes || null } : a)));
+    try {
+      const res = await fetch(`/api/applications/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notes: notes || null }),
+      });
+      if (!res.ok) throw new Error();
+    } catch {
+      setError("Could not save your note. Refresh to resync.");
     }
   };
 
@@ -401,6 +469,33 @@ export default function ApplicationsPage() {
           </div>
         )}
 
+        {/* Search progress */}
+        {!loading && apps.length > 0 && (() => {
+          const applied = apps.filter((a) => a.status !== "saved").length;
+          const interviews = apps.filter((a) => a.status === "interview" || a.status === "offer").length;
+          const heardBack = apps.filter((a) => ["interview", "offer", "rejected"].includes(a.status)).length;
+          const stats = [
+            { label: "Tracked", value: String(apps.length) },
+            { label: "Applied", value: String(applied) },
+            { label: "Interviews", value: String(interviews) },
+            {
+              label: "Heard back",
+              value: applied ? `${Math.round((heardBack / applied) * 100)}%` : "–",
+              hint: "Share of applications that got any reply (interview, offer or rejection)",
+            },
+          ];
+          return (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+              {stats.map((s) => (
+                <div key={s.label} title={s.hint} className="rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3">
+                  <p className="text-2xl font-bold text-white">{s.value}</p>
+                  <p className="text-xs text-slate-400">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+
         {/* Board */}
         {loading ? (
           <p className="text-slate-400">Loading your applications…</p>
@@ -497,6 +592,8 @@ export default function ApplicationsPage() {
                           </div>
                         );
                       })()}
+
+                      <NoteField value={a.notes} onSave={(v) => saveNotes(a.id, v)} />
 
                       <select
                         value={a.status}
