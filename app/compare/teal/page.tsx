@@ -20,7 +20,7 @@ const ROWS: { feature: string; ghost: string; teal: string }[] = [
   { feature: "Proof-line builder (turns what you did into a result-led line)", ghost: "Yes", teal: "Not stated" },
   { feature: "Cover letters", ghost: "Yes, one click from a saved application", teal: "Yes (2 credits free, unlimited on Teal+)" },
   { feature: "Follow-up help", ghost: "7-day check-in on each application", teal: "Email templates for each job stage" },
-  { feature: "Interview help", ghost: "Interview mock mode (practice answers)", teal: "Interview tracker" },
+  { feature: "Interview help", ghost: "One-click prep per application (likely questions, answer points from your CV) plus mock interview practice", teal: "Interview tracker" },
   { feature: "LinkedIn profile tools and networking CRM", ghost: "No", teal: "Yes" },
   { feature: "Free ATS checker without signing up", ghost: "Yes", teal: "ATS resume checker (signup not stated)" },
   { feature: "CV rewritten by a real person", ghost: "Yes, £49 (includes lifetime access)", teal: "Not stated" },
