@@ -5,6 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { downloadPdf, downloadWord } from "@/lib/exportDoc";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 type Status = "saved" | "applied" | "interview" | "offer" | "rejected" | "no_response";
 
@@ -119,6 +121,8 @@ export default function ApplicationsPage() {
   const [coverLoading, setCoverLoading] = useState(false);
   const [coverError, setCoverError] = useState("");
   const [coverCopied, setCoverCopied] = useState(false);
+  // The same window also does interview prep for a saved application.
+  const [coverKind, setCoverKind] = useState<"letter" | "prep">("letter");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -263,7 +267,8 @@ export default function ApplicationsPage() {
     }
   };
 
-  const writeCoverLetter = async (a: Application) => {
+  const writeCoverLetter = async (a: Application, kind: "letter" | "prep" = "letter") => {
+    setCoverKind(kind);
     setCoverFor(a);
     setCoverText("");
     setCoverError("");
@@ -274,7 +279,20 @@ export default function ApplicationsPage() {
     const company = a.company || "the company";
     const jd = (a.job_description || "").slice(0, 6000);
 
-    const task = [
+    const prepTask = [
+      `Prepare me for an interview for the ${role} position at ${company}.`,
+      "Match the spelling of the job ad (UK or US English).",
+      "## Likely questions: list the 8 questions I'm most likely to be asked, based on the job description. Mix role-specific, behavioural and motivation questions.",
+      "For each question, give 2-3 short bullet points I could use in my answer, drawn ONLY from experience in my CV. If my CV has nothing relevant, say so and suggest how to answer honestly. Never invent experience, numbers or employers.",
+      "## Gaps to prepare for: 2-3 requirements in the job ad my CV doesn't clearly show, and how to address each honestly.",
+      "## Questions to ask them: 3 thoughtful questions for the end of the interview.",
+      "Use Markdown headings and bullets. Keep it scannable.",
+      jd
+        ? `\nJob description:\n${jd}`
+        : "\nNo job description was saved, so base it on the role title.",
+    ].join("\n");
+
+    const task = kind === "prep" ? prepTask : [
       `Write a tailored cover letter for the ${role} position at ${company}.`,
       "Match the spelling of the job ad (UK or US English). Keep it under 350 words, in 3–4 short paragraphs.",
       "Open with a specific reason for applying, not 'I am writing to apply'.",
@@ -306,12 +324,12 @@ export default function ApplicationsPage() {
         return;
       }
       if (!res.ok || !data?.result) {
-        setCoverError("Couldn't write the cover letter right now. Please try again.");
+        setCoverError(`Couldn't write the ${kind === "prep" ? "interview prep" : "cover letter"} right now. Please try again.`);
         return;
       }
       setCoverText(String(data.result).trim());
     } catch {
-      setCoverError("Couldn't write the cover letter right now. Please try again.");
+      setCoverError(`Couldn't write the ${kind === "prep" ? "interview prep" : "cover letter"} right now. Please try again.`);
     } finally {
       setCoverLoading(false);
     }
@@ -616,6 +634,19 @@ export default function ApplicationsPage() {
                         Write cover letter
                       </button>
 
+                      {(a.status === "interview" || a.status === "applied") && (
+                        <button
+                          onClick={() => writeCoverLetter(a, "prep")}
+                          className={`w-full text-xs rounded-lg px-2 py-1.5 mb-2 transition ${
+                            a.status === "interview"
+                              ? "bg-indigo-600 hover:bg-indigo-500 text-white"
+                              : "border border-indigo-500/40 text-indigo-200 hover:bg-indigo-500/10"
+                          }`}
+                        >
+                          Prep for interview
+                        </button>
+                      )}
+
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] text-slate-500">
                           {new Date(a.created_at).toLocaleDateString()}
@@ -639,7 +670,7 @@ export default function ApplicationsPage() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Cover letter"
+          aria-label={coverKind === "prep" ? "Interview prep" : "Cover letter"}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
           onClick={() => !coverLoading && setCoverFor(null)}
         >
@@ -649,7 +680,7 @@ export default function ApplicationsPage() {
           >
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <h2 className="text-xl font-bold">Cover letter</h2>
+                <h2 className="text-xl font-bold">{coverKind === "prep" ? "Interview prep" : "Cover letter"}</h2>
                 <p className="text-sm text-slate-400">
                   {coverFor.role_title || "Untitled role"}
                   {coverFor.company ? ` · ${coverFor.company}` : ""}
@@ -666,12 +697,12 @@ export default function ApplicationsPage() {
 
             {!coverFor.cv_version && (
               <p className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                Tip: this application has no saved CV, so the letter can&apos;t use your experience.
-                Save it from the CV coach with &quot;Save as application&quot; for a better letter.
+                Tip: this application has no saved CV, so the result can&apos;t use your experience.
+                Save it from the CV coach with &quot;Save as application&quot; for a better result.
               </p>
             )}
 
-            {coverLoading && <p className="text-slate-300">Writing your cover letter...</p>}
+            {coverLoading && <p className="text-slate-300">{coverKind === "prep" ? "Preparing your interview questions... (about 20s)" : "Writing your cover letter..."}</p>}
             {coverError && (
               <div className="text-sm text-amber-200">
                 <p className="mb-2">{coverError}</p>
@@ -681,11 +712,17 @@ export default function ApplicationsPage() {
 
             {coverText && (
               <>
-                <textarea
-                  value={coverText}
-                  onChange={(e) => setCoverText(e.target.value)}
-                  className="w-full min-h-[320px] rounded-xl bg-slate-950 border border-slate-700 p-4 text-sm text-slate-100 leading-relaxed outline-none focus:border-sky-500"
-                />
+                {coverKind === "prep" ? (
+                  <div className="max-h-[55vh] overflow-y-auto rounded-xl bg-slate-950 border border-slate-700 p-4 text-sm text-slate-100 leading-relaxed prose prose-invert prose-sm max-w-none">
+                    <Markdown remarkPlugins={[remarkGfm]}>{coverText}</Markdown>
+                  </div>
+                ) : (
+                  <textarea
+                    value={coverText}
+                    onChange={(e) => setCoverText(e.target.value)}
+                    className="w-full min-h-[320px] rounded-xl bg-slate-950 border border-slate-700 p-4 text-sm text-slate-100 leading-relaxed outline-none focus:border-sky-500"
+                  />
+                )}
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <button
                     onClick={async () => {
@@ -694,28 +731,28 @@ export default function ApplicationsPage() {
                     }}
                     className="rounded-lg bg-sky-500 hover:bg-sky-400 px-4 py-2 text-sm font-semibold text-slate-950"
                   >
-                    {coverCopied ? "Copied" : "Copy letter"}
+                    {coverCopied ? "Copied" : coverKind === "prep" ? "Copy" : "Copy letter"}
                   </button>
                   <button
-                    onClick={() => downloadWord(coverText, `Cover letter${coverFor?.company ? ` - ${coverFor.company}` : coverFor?.role_title ? ` - ${coverFor.role_title}` : ""}`)}
+                    onClick={() => downloadWord(coverText, `${coverKind === "prep" ? "Interview prep" : "Cover letter"}${coverFor?.company ? ` - ${coverFor.company}` : coverFor?.role_title ? ` - ${coverFor.role_title}` : ""}`)}
                     className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
                   >
                     Word
                   </button>
                   <button
-                    onClick={() => downloadPdf(coverText, `Cover letter${coverFor?.company ? ` - ${coverFor.company}` : coverFor?.role_title ? ` - ${coverFor.role_title}` : ""}`)}
+                    onClick={() => downloadPdf(coverText, `${coverKind === "prep" ? "Interview prep" : "Cover letter"}${coverFor?.company ? ` - ${coverFor.company}` : coverFor?.role_title ? ` - ${coverFor.role_title}` : ""}`)}
                     className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
                   >
                     PDF
                   </button>
                   <button
-                    onClick={() => writeCoverLetter(coverFor)}
+                    onClick={() => writeCoverLetter(coverFor, coverKind)}
                     className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
                   >
                     Write another version
                   </button>
                   <p className="text-xs text-slate-500">
-                    Check every line before you send it. Uses 2 AI requests if a CV is saved, otherwise 1.
+                    {coverKind === "prep" ? "Practise saying these out loud." : "Check every line before you send it."} Uses 2 AI requests if a CV is saved, otherwise 1.
                   </p>
                 </div>
               </>
