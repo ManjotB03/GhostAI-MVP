@@ -14,6 +14,38 @@ function inline(s: string) {
     .replace(/`(.+?)`/g, "$1");
 }
 
+// Drop chat-style lines the AI sometimes adds around the document, so the
+// exported file starts and ends with the CV or letter itself.
+// "Sure! ..." lines go entirely; "Here's / I've ..." only when they end with ":" (an intro to what follows),
+// so a real summary line like "I have 5 years of..." is kept.
+const LEAD_CHATTER = /^(?:(?:sure|certainly|of course|absolutely|okay)\b.*|(?:here(?:'s| is| are)|below is|i've|i have)\b.*:)\s*$/i;
+const TAIL_CHATTER = /^(let me know|i hope|hope this|good luck|feel free|if you(?:'d| would) like|would you like|want me to|happy to)\b/i;
+
+export function cleanForExport(md: string): string {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const isBlankOrRule = (l: string) => !l.trim() || /^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l);
+  let start = 0;
+  let end = lines.length;
+  // Leading: skip blank lines, at most 2 chatter lines, and any rule right after them.
+  for (let n = 0; n < 2; n++) {
+    while (start < end && isBlankOrRule(lines[start])) start++;
+    const l = (lines[start] || "").replace(/[*_#>]/g, "").trim();
+    if (start < end && LEAD_CHATTER.test(l) && l.length < 160) start++;
+    else break;
+  }
+  while (start < end && isBlankOrRule(lines[start])) start++;
+  // Trailing: same, from the bottom.
+  for (let n = 0; n < 3; n++) {
+    while (end > start && isBlankOrRule(lines[end - 1])) end--;
+    const l = (lines[end - 1] || "").replace(/[*_#>]/g, "").trim();
+    if (end > start && TAIL_CHATTER.test(l) && l.length < 240) end--;
+    else break;
+  }
+  while (end > start && isBlankOrRule(lines[end - 1])) end--;
+  const out = lines.slice(start, end).join("\n");
+  return out.trim() ? out : md;
+}
+
 export function markdownToHtml(md: string): string {
   const out: string[] = [];
   let list: "ul" | "ol" | null = null;
@@ -72,7 +104,7 @@ function safeName(name: string) {
 export function downloadWord(markdown: string, name: string) {
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHtml(
     safeName(name)
-  )}</title><style>@page { margin: 2cm; } ${STYLE}</style></head><body>${markdownToHtml(markdown)}</body></html>`;
+  )}</title><style>@page { margin: 2cm; } ${STYLE}</style></head><body>${markdownToHtml(cleanForExport(markdown))}</body></html>`;
   const blob = new Blob(["﻿", html], { type: "application/msword" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -95,7 +127,7 @@ export function downloadPdf(markdown: string, name: string) {
   if (!doc) return;
   doc.open();
   doc.write(
-    `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(safeName(name))}</title><style>@page { margin: 1.8cm; } ${STYLE}</style></head><body>${markdownToHtml(markdown)}</body></html>`
+    `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(safeName(name))}</title><style>@page { margin: 1.8cm; } ${STYLE}</style></head><body>${markdownToHtml(cleanForExport(markdown))}</body></html>`
   );
   doc.close();
   setTimeout(() => {
