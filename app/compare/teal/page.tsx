@@ -19,8 +19,10 @@ const ROWS: { feature: string; ghost: string; teal: string }[] = [
   { feature: "Flags skills, numbers or inflated wording the AI added that your CV doesn't support", ghost: "Yes, after every rewrite, with one-click fixes", teal: "Not stated" },
   { feature: "Proof-line builder (turns what you did into a result-led line)", ghost: "Yes", teal: "Not stated" },
   { feature: "Cover letters", ghost: "Yes, one click from a saved application", teal: "Yes (2 credits free, unlimited on Teal+)" },
-  { feature: "Follow-up help", ghost: "7-day check-in on each application", teal: "Email templates for each job stage" },
+  { feature: "Follow-up help", ghost: "Email reminders 7 and 14 days after you apply, plus a check-in on the board", teal: "Email templates for each job stage" },
   { feature: "Interview help", ghost: "One-click prep per application (likely questions, answer points from your CV) plus mock interview practice", teal: "Interview tracker" },
+  { feature: "Save jobs from job sites in one click", ghost: "Yes: a one-click bookmark button on LinkedIn, Indeed and company career pages (nothing to install), or paste a job link to fill in the details", teal: "Yes, Chrome extension" },
+  { feature: "Your CV kept private by default", ghost: "Yes: stored in your browser unless you choose to save it to your account", teal: "Not stated" },
   { feature: "LinkedIn profile tools and networking CRM", ghost: "No", teal: "Yes" },
   { feature: "Free ATS checker without signing up", ghost: "Yes", teal: "ATS resume checker (signup not stated)" },
   { feature: "CV rewritten by a real person", ghost: "Yes, £49 (includes lifetime access)", teal: "Not stated" },
@@ -78,6 +80,8 @@ export default function CompareTealPage() {
         <ul className="space-y-3 text-slate-300 leading-relaxed mb-8">
           <li><strong className="text-white">You pay once.</strong> £19 covers 90 days with no renewal; Teal+ for the same period is $79 and recurs until you cancel.</li>
           <li><strong className="text-white">No made-up skills.</strong> After every CV rewrite, GhostAI compares it with your original and flags any new skill, tool, employer or number, plus inflated wording like &quot;led&quot; when you only &quot;helped&quot;. Keep it if it&apos;s true, or fix it in one click.</li>
+          <li><strong className="text-white">Reminders that reach you.</strong> GhostAI emails you 7 and 14 days after you apply, so you follow up at the right time without checking a list.</li>
+          <li><strong className="text-white">Private by default.</strong> Your CV stays in your browser unless you choose to save it to your account.</li>
           <li><strong className="text-white">Proof, not just keywords.</strong> The proof-line builder turns what you actually did into a concrete, result-led CV line.</li>
           <li><strong className="text-white">A human option.</strong> If you&apos;d rather have it done for you, a person rewrites your CV in 48 hours.</li>
         </ul>

@@ -19,9 +19,11 @@ const ROWS: { feature: string; ghost: Cell; huntr: Cell }[] = [
   { feature: "Flags skills, numbers or inflated wording the AI added that your CV doesn't support", ghost: "Yes, after every rewrite, with one-click fixes", huntr: "Not stated" },
   { feature: "Proof-line builder (turns what you did into a result-led line)", ghost: "Yes", huntr: "Not stated" },
   { feature: "Cover letters", ghost: "Yes, one click from a saved application", huntr: "Yes, unlimited on Pro" },
-  { feature: "Follow-up reminder after you apply", ghost: "Yes, 7-day check-in", huntr: "Not stated on pricing page" },
+  { feature: "Follow-up reminder after you apply", ghost: "Yes, by email 7 and 14 days after you apply, plus a check-in on the board", huntr: "Not stated on pricing page" },
   { feature: "Interview prep and practice", ghost: "Yes: one-click prep per application (likely questions, answer points from your CV) plus mock interviews", huntr: "Not stated on pricing page" },
-  { feature: "Chrome extension to clip jobs and autofill applications", ghost: "No", huntr: "Yes" },
+  { feature: "Save jobs from job sites in one click", ghost: "Yes: a one-click bookmark button on LinkedIn, Indeed and company career pages (nothing to install), or paste a job link to fill in the details", huntr: "Yes, Chrome extension" },
+  { feature: "Autofill application forms", ghost: "No", huntr: "Yes, Chrome extension" },
+  { feature: "Your CV kept private by default", ghost: "Yes: stored in your browser unless you choose to save it to your account", huntr: "Not stated" },
   { feature: "Free ATS checker without signing up", ghost: "Yes", huntr: "Not stated" },
   { feature: "CV rewritten by a real person", ghost: "Yes, £49 (includes lifetime access)", huntr: "Not stated" },
 ];
@@ -34,7 +36,7 @@ export default function CompareHuntrPage() {
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5">GhostAI vs Huntr</h1>
         <p className="text-lg text-slate-300 leading-relaxed mb-4">
           <strong className="text-white">Short answer:</strong> choose Huntr if you want a Chrome extension
-          that clips jobs and autofills applications. Choose GhostAI if you&apos;d
+          that autofills application forms. Choose GhostAI if you&apos;d
           rather pay once instead of subscribing, and want your tailored CV checked so the AI never adds skills
           you don&apos;t have.
         </p>
@@ -70,15 +72,17 @@ export default function CompareHuntrPage() {
 
         <h2 className="text-2xl font-bold mt-14 mb-3">Where Huntr is stronger</h2>
         <p className="text-slate-300 leading-relaxed mb-8">
-          Huntr&apos;s Chrome extension saves jobs from job boards in one click and autofills applications.
-          If you apply to very high volumes through job boards, that&apos;s a real
-          advantage.
+          Huntr&apos;s Chrome extension autofills application forms. If you apply to very high volumes through
+          job boards, that&apos;s a real advantage. (GhostAI saves jobs from any site in one click too, but
+          doesn&apos;t fill in forms for you.)
         </p>
 
         <h2 className="text-2xl font-bold mb-3">Where GhostAI is stronger</h2>
         <ul className="space-y-3 text-slate-300 leading-relaxed mb-8">
           <li><strong className="text-white">You pay once.</strong> A job hunt has an end, so the £19 Job Hunt Pass covers 90 days with no subscription to cancel.</li>
           <li><strong className="text-white">Unlimited free tracking.</strong> Track every job you apply to on the free plan; Huntr&apos;s free plan stops at 100.</li>
+          <li><strong className="text-white">Reminders that reach you.</strong> GhostAI emails you 7 and 14 days after you apply so no application goes quiet without a follow-up.</li>
+          <li><strong className="text-white">Private by default.</strong> Your CV stays in your browser unless you choose to save it to your account.</li>
           <li><strong className="text-white">No made-up skills.</strong> After every CV rewrite, GhostAI compares it with your original and flags any new skill, tool, employer or number, plus inflated wording like &quot;led&quot; when you only &quot;helped&quot;. Keep it if it&apos;s true, or fix it in one click.</li>
           <li><strong className="text-white">Proof, not just keywords.</strong> The proof-line builder turns what you actually did into a concrete, result-led CV line.</li>
           <li><strong className="text-white">A human option.</strong> If you&apos;d rather have it done for you, a person rewrites your CV in 48 hours.</li>
@@ -86,7 +90,7 @@ export default function CompareHuntrPage() {
 
         <h2 className="text-2xl font-bold mb-3">Which should you choose?</h2>
         <p className="text-slate-300 leading-relaxed mb-10">
-          If clipping jobs from boards and autofilling forms is what slows you down, try Huntr. If you want a
+          If autofilling application forms is what slows you down, try Huntr. If you want a
           CV that matches each role without invented claims, a tracker that reminds you to follow up, and no
           monthly bill, try GhostAI. Both have free plans, so you can test them side by side.
         </p>

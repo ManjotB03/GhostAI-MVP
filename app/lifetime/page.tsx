@@ -20,7 +20,7 @@ const PRICE = "£49";
 const FEATURES = [
   "Tailored CVs: match score, missing keywords and stronger bullet rewrites for every job",
   "The CV you sent saved on every application card",
-  "A check-in 7 days after you apply, so nothing quietly disappears",
+  "Email reminders 7 and 14 days after you apply, so nothing quietly disappears",
   "One-click cover letters drafted from the job ad and your CV",
   "Interview mock mode with STAR-style feedback",
   "45 AI requests a day, every day",
