@@ -1242,9 +1242,9 @@ ${jd}`
 
             {response && (
               <div ref={outputRef} className="mt-6 p-5 w-full max-w-3xl bg-slate-800 rounded-2xl border border-slate-700 scroll-mt-6">
-                <div className="flex items-center justify-between gap-3 mb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                   <div className="text-sm text-slate-300">Output (Markdown)</div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
+                  <div className="flex flex-wrap items-center sm:justify-end gap-2">
                     <button
                       type="button"
                       disabled={savingApplication || applicationSaved}
