@@ -403,12 +403,12 @@ export default function ApplicationsPage() {
     <main className="min-h-screen bg-slate-950 text-white">
       {/* Top bar */}
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2">
             <Image src="/ghostai-icon.svg" alt="GhostAI" width={30} height={30} unoptimized />
             <span className="font-bold text-lg">GhostAI</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/ghost"
               className="text-sm text-slate-300 hover:text-white transition"
@@ -417,7 +417,7 @@ export default function ApplicationsPage() {
             </Link>
             <Link
               href="/pricing"
-              className="text-sm text-slate-300 hover:text-white transition"
+              className="hidden sm:inline text-sm text-slate-300 hover:text-white transition"
             >
               Pricing
             </Link>
@@ -431,14 +431,14 @@ export default function ApplicationsPage() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Heading */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-extrabold">Application Tracker</h1>
             <p className="text-slate-400 mt-1">
               Every job you&apos;re applying to, in one place.{" "}
-              <Link href="/save-job" className="text-sky-400 hover:text-sky-300 whitespace-nowrap">
+              <Link href="/save-job" className="text-sky-400 hover:text-sky-300">
                 Save jobs from LinkedIn &amp; any site in one click →
               </Link>
             </p>
