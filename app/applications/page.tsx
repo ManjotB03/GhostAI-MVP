@@ -250,7 +250,12 @@ export default function ApplicationsPage() {
     }
   };
 
+  // Drag and drop between columns
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dropCol, setDropCol] = useState<Status | null>(null);
+
   const updateStatus = async (id: string, newStatus: Status) => {
+    if (apps.find((a) => a.id === id)?.status === newStatus) return;
     // optimistic
     setApps((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a))
@@ -600,7 +605,28 @@ export default function ApplicationsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             {STATUSES.map((col) => (
-              <div key={col.key} className="flex flex-col">
+              <div
+                key={col.key}
+                onDragOver={(e) => {
+                  if (!dragId) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (dropCol !== col.key) setDropCol(col.key);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropCol(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const id = dragId || e.dataTransfer.getData("text/plain");
+                  if (id) updateStatus(id, col.key);
+                  setDragId(null);
+                  setDropCol(null);
+                }}
+                className={`flex flex-col rounded-2xl p-1 -m-1 transition-colors ${
+                  dropCol === col.key ? "bg-sky-500/10 ring-2 ring-sky-500/50" : ""
+                }`}
+              >
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="text-sm font-semibold text-slate-200">
                     {col.label}
@@ -610,7 +636,7 @@ export default function ApplicationsPage() {
                   </span>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-3 min-h-[60px]">
                   {grouped[col.key].length === 0 && (
                     <div className="rounded-xl border border-dashed border-slate-800 p-4 text-xs text-slate-600 text-center">
                       Empty
@@ -620,7 +646,25 @@ export default function ApplicationsPage() {
                   {grouped[col.key].map((a) => (
                     <div
                       key={a.id}
-                      className={`rounded-xl border ${col.accent} bg-slate-900/70 p-4`}
+                      draggable
+                      onDragStart={(e) => {
+                        const t = e.target as HTMLElement;
+                        if (t.closest?.("input, textarea, select, button, a") && t !== e.currentTarget) {
+                          e.preventDefault();
+                          return;
+                        }
+                        e.dataTransfer.effectAllowed = "move";
+                        e.dataTransfer.setData("text/plain", a.id);
+                        setDragId(a.id);
+                      }}
+                      onDragEnd={() => {
+                        setDragId(null);
+                        setDropCol(null);
+                      }}
+                      title="Drag to another column to change its stage"
+                      className={`rounded-xl border ${col.accent} bg-slate-900/70 p-4 cursor-grab active:cursor-grabbing ${
+                        dragId === a.id ? "opacity-50" : ""
+                      }`}
                     >
                       <p className="font-semibold text-white leading-tight">
                         {a.role_title || "Untitled role"}
