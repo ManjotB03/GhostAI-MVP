@@ -432,7 +432,10 @@ export default function ApplicationsPage() {
           <div>
             <h1 className="text-3xl font-extrabold">Application Tracker</h1>
             <p className="text-slate-400 mt-1">
-              Every job you&apos;re applying to, in one place.
+              Every job you&apos;re applying to, in one place.{" "}
+              <Link href="/save-job" className="text-sky-400 hover:text-sky-300 whitespace-nowrap">
+                Save jobs from LinkedIn &amp; any site in one click →
+              </Link>
             </p>
             {!unlimited && limit !== null && (
               <p className="text-xs text-slate-500 mt-2">
