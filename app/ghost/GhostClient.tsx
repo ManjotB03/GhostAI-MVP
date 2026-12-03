@@ -9,7 +9,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
-import { downloadPdf, downloadWord } from "@/lib/exportDoc";
+import { DOC_TEMPLATES, downloadPdf, downloadWord, type DocTemplate } from "@/lib/exportDoc";
 
 type Mode = "career" | "interview_mock";
 
@@ -241,6 +241,13 @@ export default function GhostClient({
 
   // Opt-in CV saved to the account (any device). Only stored if the user asks.
   const [accountCv, setAccountCv] = useState<{ text: string; name: string } | null>(null);
+  const [docTemplate, setDocTemplate] = useState<DocTemplate>("classic");
+  useEffect(() => {
+    try {
+      const t = localStorage.getItem("ghostai_doc_template");
+      if (t && DOC_TEMPLATES.some((d) => d.key === t)) setDocTemplate(t as DocTemplate);
+    } catch {}
+  }, []);
   const [accountCvBusy, setAccountCvBusy] = useState(false);
   const [accountCvMsg, setAccountCvMsg] = useState("");
   useEffect(() => {
@@ -1285,9 +1292,28 @@ ${jd}`
                     >
                       Copy
                     </button>
+                    <select
+                      value={docTemplate}
+                      onChange={(e) => {
+                        const v = e.target.value as DocTemplate;
+                        setDocTemplate(v);
+                        try {
+                          localStorage.setItem("ghostai_doc_template", v);
+                        } catch {}
+                      }}
+                      aria-label="Document design for Word and PDF"
+                      title="Design used for Word and PDF downloads (all ATS-friendly)"
+                      className="px-3 py-2 rounded-lg border border-slate-600 bg-slate-900 text-white text-sm"
+                    >
+                      {DOC_TEMPLATES.map((t) => (
+                        <option key={t.key} value={t.key}>
+                          {t.label} design
+                        </option>
+                      ))}
+                    </select>
                     <button
                       type="button"
-                      onClick={() => downloadWord(response, `CV${effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`)}
+                      onClick={() => downloadWord(response, `CV${effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate)}
                       className="px-4 py-2 rounded-lg border border-slate-600 hover:bg-slate-700 text-white text-sm transition"
                       title="Download as a Word document (opens in Word, Google Docs or Pages)"
                     >
@@ -1295,7 +1321,7 @@ ${jd}`
                     </button>
                     <button
                       type="button"
-                      onClick={() => downloadPdf(response, `CV${effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`)}
+                      onClick={() => downloadPdf(response, `CV${effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate)}
                       className="px-4 py-2 rounded-lg border border-slate-600 hover:bg-slate-700 text-white text-sm transition"
                       title="Save as PDF (choose 'Save as PDF' in the print window)"
                     >
