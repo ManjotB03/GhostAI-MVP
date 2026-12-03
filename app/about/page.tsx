@@ -10,7 +10,7 @@ export const metadata = {
 const FEATURES = [
   "Tailor your CV to each job: match score, missing keywords, stronger bullet rewrites",
   "Track every application with the CV version you sent",
-  "Get a check-in 7 days after applying, so nothing quietly disappears",
+  "Get email reminders 7 and 14 days after applying, so nothing quietly disappears",
   "Draft cover letters from the job ad and your CV in one click",
   "Practise interview answers with STAR-style feedback",
 ];

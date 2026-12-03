@@ -48,7 +48,7 @@ const STEPS = [
     n: "03",
     title: "Follow up and learn",
     body: "A week after you apply, GhostAI asks if you've heard back. Over time you can see which applications got replies, and which didn't.",
-    tags: ["7-day check-in", "Outcome tracking", "Interview prep"],
+    tags: ["Follow-up emails", "Outcome tracking", "Interview prep"],
   },
 ];
 
@@ -446,7 +446,7 @@ export default function HomePage() {
               {[
                 "Save a tailored CV straight from the CV coach",
                 "See every application's status on one board",
-                "Get a check-in 7 days after you apply",
+                "Get email reminders 7 and 14 days after you apply",
                 "Mark no-responses so you know what to change",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3 text-slate-200">
