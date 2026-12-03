@@ -86,25 +86,56 @@ export function markdownToHtml(md: string): string {
   return out.join("\n");
 }
 
-const STYLE = `
+// Document designs. All single-column with real text headings, so they stay
+// readable by applicant tracking systems (no tables, columns or images).
+export type DocTemplate = "classic" | "modern" | "elegant";
+
+export const DOC_TEMPLATES: { key: DocTemplate; label: string; hint: string }[] = [
+  { key: "classic", label: "Classic", hint: "Clean black and white" },
+  { key: "modern", label: "Modern", hint: "Navy accent headings" },
+  { key: "elegant", label: "Elegant", hint: "Serif, centred name" },
+];
+
+const BASE = `
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt 18pt; padding: 0; }
+  li { margin: 0 0 3pt; }
+`;
+
+const STYLES: Record<DocTemplate, string> = {
+  classic: `
   body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.4; color: #111; margin: 0; }
   h1 { font-size: 18pt; margin: 0 0 6pt; }
   h2 { font-size: 13pt; margin: 14pt 0 4pt; border-bottom: 1px solid #999; padding-bottom: 2pt; }
   h3 { font-size: 11.5pt; margin: 10pt 0 2pt; }
-  p { margin: 0 0 6pt; }
-  ul, ol { margin: 0 0 6pt 18pt; padding: 0; }
-  li { margin: 0 0 3pt; }
   hr { border: 0; border-top: 1px solid #bbb; margin: 10pt 0; }
-`;
+  ${BASE}`,
+  modern: `
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1f2937; margin: 0; }
+  h1 { font-size: 22pt; color: #1e3a8a; margin: 0 0 4pt; letter-spacing: 0.3pt; }
+  h2 { font-size: 11pt; color: #1e3a8a; text-transform: uppercase; letter-spacing: 1pt; margin: 16pt 0 5pt; border-bottom: 2px solid #1e3a8a; padding-bottom: 2pt; }
+  h3 { font-size: 11pt; color: #111827; margin: 10pt 0 2pt; }
+  strong { color: #111827; }
+  hr { border: 0; border-top: 1px solid #c7d2fe; margin: 10pt 0; }
+  ${BASE}`,
+  elegant: `
+  body { font-family: Georgia, "Times New Roman", serif; font-size: 11pt; line-height: 1.45; color: #222; margin: 0; }
+  h1 { font-size: 22pt; font-weight: normal; text-align: center; letter-spacing: 1.5pt; margin: 0 0 4pt; }
+  h1 + p { text-align: center; color: #555; }
+  h2 { font-size: 11.5pt; font-weight: normal; text-transform: uppercase; letter-spacing: 2pt; margin: 16pt 0 5pt; border-bottom: 1px solid #222; padding-bottom: 2pt; }
+  h3 { font-size: 11pt; font-style: italic; margin: 10pt 0 2pt; }
+  hr { border: 0; border-top: 1px solid #999; margin: 10pt 0; }
+  ${BASE}`,
+};
 
 function safeName(name: string) {
   return (name || "GhostAI document").replace(/[\\/:*?"<>|]+/g, "").trim().slice(0, 80) || "GhostAI document";
 }
 
-export function downloadWord(markdown: string, name: string) {
+export function downloadWord(markdown: string, name: string, template: DocTemplate = "classic") {
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHtml(
     safeName(name)
-  )}</title><style>@page { margin: 2cm; } ${STYLE}</style></head><body>${markdownToHtml(cleanForExport(markdown))}</body></html>`;
+  )}</title><style>@page { margin: 2cm; } ${STYLES[template]}</style></head><body>${markdownToHtml(cleanForExport(markdown))}</body></html>`;
   const blob = new Blob(["﻿", html], { type: "application/msword" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -116,7 +147,7 @@ export function downloadWord(markdown: string, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function downloadPdf(markdown: string, name: string) {
+export function downloadPdf(markdown: string, name: string, template: DocTemplate = "classic") {
   const iframe = document.createElement("iframe");
   iframe.style.position = "fixed";
   iframe.style.width = "0";
@@ -127,7 +158,7 @@ export function downloadPdf(markdown: string, name: string) {
   if (!doc) return;
   doc.open();
   doc.write(
-    `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(safeName(name))}</title><style>@page { margin: 1.8cm; } ${STYLE}</style></head><body>${markdownToHtml(cleanForExport(markdown))}</body></html>`
+    `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(safeName(name))}</title><style>@page { margin: 1.8cm; } ${STYLES[template]}</style></head><body>${markdownToHtml(cleanForExport(markdown))}</body></html>`
   );
   doc.close();
   setTimeout(() => {
