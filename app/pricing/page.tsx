@@ -1,7 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import SimplePageShell from "../components/SimplePageShell";
 
@@ -42,6 +42,15 @@ const FAQS = [
 export default function PricingPage() {
   const { data: session, status } = useSession();
   const [passLoading, setPassLoading] = useState(false);
+  // Only show the Lifetime card while the founding sale is actually open.
+  const [lifetimeOpen, setLifetimeOpen] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/lifetime")
+      .then((r) => r.json())
+      .then((d) => setLifetimeOpen(Boolean(d?.open)))
+      .catch(() => setLifetimeOpen(false));
+  }, []);
 
   const handleJobHuntPass = async () => {
     if (status === "loading") return;
@@ -95,7 +104,11 @@ export default function PricingPage() {
         </p>
         <p className="text-slate-500 text-sm mb-10">Prices in GBP; checkout shows your local currency. 14-day full refund.</p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 text-left">
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 gap-5 text-left ${
+            lifetimeOpen ? "lg:grid-cols-4" : "lg:grid-cols-3"
+          }`}
+        >
           {/* FREE */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 flex flex-col">
             <p className="text-xs uppercase tracking-wider text-slate-400 mb-2">Try it</p>
@@ -128,7 +141,7 @@ export default function PricingPage() {
             <ul className="space-y-2.5 text-slate-300 text-sm mb-6 flex-1">
               <li className="flex gap-2"><Tick />45 AI requests a day</li>
               <li className="flex gap-2"><Tick />Everything in Free, with more AI each day</li>
-              <li className="flex gap-2"><Tick />Cover letters and proof lines</li>
+              <li className="flex gap-2"><Tick />Enough AI each day for a cover letter per application</li>
               <li className="flex gap-2"><Tick />Interview mock mode</li>
               <li className="flex gap-2"><Tick />Flags anything added that isn&apos;t in your CV</li>
             </ul>
@@ -141,7 +154,8 @@ export default function PricingPage() {
             </button>
           </div>
 
-          {/* LIFETIME */}
+          {/* LIFETIME (only while the founding sale is open) */}
+          {lifetimeOpen && (
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 flex flex-col">
             <p className="text-xs uppercase tracking-wider text-slate-400 mb-2">Founding members</p>
             <h2 className="text-2xl font-bold mb-1">Lifetime</h2>
@@ -159,6 +173,7 @@ export default function PricingPage() {
               See the Lifetime Pass
             </Link>
           </div>
+          )}
 
           {/* CV REWRITE */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 flex flex-col">
