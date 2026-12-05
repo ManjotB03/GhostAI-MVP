@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { senderAddress } from "@/lib/emailFrom";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { unsubscribeUrl } from "@/lib/emailTokens";
 
@@ -28,7 +29,7 @@ function label(r: Row) {
 
 async function sendDigest(to: string, rows: (Row & { days: number })[]) {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.REMINDER_FROM_EMAIL || process.env.REPORT_FROM_EMAIL;
+  const from = senderAddress();
   if (!key || !from) return false;
 
   const unsub = unsubscribeUrl(to);
