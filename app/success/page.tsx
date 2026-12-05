@@ -10,7 +10,7 @@ type Copy = { title: string; body: string; note: string };
 const COPY: Record<string, Copy> = {
   "cv-rewrite": {
     title: "Thanks! Now send me your CV",
-    body: "Your CV Rewrite is booked and your lifetime GhostAI access is active. To get started, email your CV and the job ad (or a link to it) using the button below. You'll get your rewritten CV and a video walkthrough within 48 hours.",
+    body: "Your CV Rewrite is booked and your lifetime GhostAI access is active. To get started, email your CV and the job ad (or a link to it) using the button below. You'll get your rewritten CV and a video walkthrough within 48 hours. We've also emailed you these steps, so you can simply reply to that email.",
     note: "Your Lifetime Pass doesn't renew, so there's nothing to cancel.",
   },
   lifetime: {

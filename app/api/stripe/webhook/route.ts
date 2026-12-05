@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { LIFETIME_STATUS, PASS_DAYS, PASS_STATUS, isPassExpired } from "@/lib/tier";
+import { sendPurchaseEmails } from "@/lib/purchaseEmails";
 
 export const runtime = "nodejs";
 
@@ -147,6 +148,14 @@ async function fulfilOneOff(session: any): Promise<NextResponse> {
       { status: 500 }
     );
   }
+
+  // Confirmation to the buyer + sale alert to the founder. Never throws.
+  const buyer = String(session?.customer_details?.email || email || "");
+  const amount =
+    typeof session?.amount_total === "number"
+      ? `${(session.amount_total / 100).toFixed(2)} ${String(session?.currency || "").toUpperCase()}`
+      : undefined;
+  await sendPurchaseEmails(plan, buyer, amount);
 
   return NextResponse.json({ received: true });
 }
