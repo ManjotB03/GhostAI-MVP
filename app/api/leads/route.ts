@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { senderAddress } from "@/lib/emailFrom";
 import { supabaseServer } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -60,7 +61,7 @@ function cleanReport(r: any): Report | null {
 
 async function sendReport(to: string, report: Report): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.REPORT_FROM_EMAIL; // e.g. "GhostAI <reports@ghostaicorp.com>"
+  const from = senderAddress(); // e.g. "GhostAI <reports@ghostaicorp.com>"
   if (!key || !from) return false;
 
   const list = (items: string[]) =>

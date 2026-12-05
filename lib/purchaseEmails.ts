@@ -3,6 +3,8 @@
 // - The founder gets a sale alert, so a CV Rewrite is never missed.
 // Never throws: a failed email must not make Stripe retry the fulfilment.
 
+import { senderAddress } from "./emailFrom";
+
 const SITE = "https://www.ghostaicorp.com";
 const FOUNDER = "ghostaicorp@gmail.com";
 
@@ -12,7 +14,7 @@ function esc(s: string) {
 
 async function send(to: string, subject: string, html: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.REMINDER_FROM_EMAIL || process.env.REPORT_FROM_EMAIL;
+  const from = senderAddress();
   if (!key || !from || !to) return false;
   try {
     const res = await fetch("https://api.resend.com/emails", {
