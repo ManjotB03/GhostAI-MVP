@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { senderAddress } from "@/lib/emailFrom";
 import { supabaseServer } from "@/lib/supabaseServer";
+import { SUPPORT_EMAIL } from "@/lib/emailLayout";
+import { atsReportEmail, type Report } from "@/lib/emailTemplates";
 
 export const runtime = "nodejs";
 
@@ -32,21 +34,11 @@ function limited(req: Request) {
   return e.count > 5;
 }
 
-function esc(s: unknown) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 function strings(v: unknown, max = 15): string[] {
   return Array.isArray(v)
     ? v.filter((x) => typeof x === "string").slice(0, max).map((x) => x.slice(0, 200))
     : [];
 }
-
-type Report = { score: number; missing: string[]; matched: string[]; improvements: string[] };
 
 function cleanReport(r: any): Report | null {
   if (!r || typeof r !== "object") return null;
@@ -64,27 +56,19 @@ async function sendReport(to: string, report: Report): Promise<boolean> {
   const from = senderAddress(); // e.g. "GhostAI <reports@ghostaicorp.com>"
   if (!key || !from) return false;
 
-  const list = (items: string[]) =>
-    items.length ? `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "<p>None found.</p>";
-
-  const html = `
-  <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;color:#0f172a">
-    <h2 style="margin:0 0 8px">Your GhostAI ATS report</h2>
-    <p style="font-size:32px;font-weight:bold;margin:8px 0">${report.score}% match</p>
-    <h3>Missing keywords</h3>${list(report.missing)}
-    <h3>Matched keywords</h3>${list(report.matched)}
-    <h3>Top improvements</h3>${list(report.improvements)}
-    <p style="margin-top:24px">Want GhostAI to rewrite your CV for this role and track the application?
-    <a href="https://www.ghostaicorp.com/signup">Start free</a>.</p>
-    <p style="color:#64748b;font-size:12px;margin-top:24px">You're getting this because you asked for your report on ghostaicorp.com.
-    GhostAI helps you prepare stronger applications; it doesn't guarantee interviews or job offers.</p>
-  </div>`;
+  const html = atsReportEmail(report);
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject: `Your ATS report: ${report.score}% match`, html }),
+      body: JSON.stringify({
+        from,
+        to: [to],
+        reply_to: SUPPORT_EMAIL,
+        subject: `Your ATS report: ${report.score}% match`,
+        html,
+      }),
     });
     return res.ok;
   } catch {

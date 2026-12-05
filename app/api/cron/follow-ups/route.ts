@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { senderAddress } from "@/lib/emailFrom";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { unsubscribeUrl } from "@/lib/emailTokens";
+import { SUPPORT_EMAIL } from "@/lib/emailLayout";
+import { followUpEmail } from "@/lib/emailTemplates";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,18 +16,7 @@ export const dynamic = "force-dynamic";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NUDGE_DAYS = [7, 14];
-const SITE = "https://www.ghostaicorp.com";
-
 type Row = { email: string; role_title: string | null; company: string | null; applied_at: string };
-
-function esc(s: string) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function label(r: Row) {
-  const role = r.role_title || "Untitled role";
-  return r.company ? `${role} at ${r.company}` : role;
-}
 
 async function sendDigest(to: string, rows: (Row & { days: number })[]) {
   const key = process.env.RESEND_API_KEY;
@@ -33,24 +24,12 @@ async function sendDigest(to: string, rows: (Row & { days: number })[]) {
   if (!key || !from) return false;
 
   const unsub = unsubscribeUrl(to);
-  const items = rows
-    .map((r) => `<li style="margin:0 0 6px"><strong>${esc(label(r))}</strong>: applied ${r.days} days ago</li>`)
-    .join("");
   const subject =
     rows.length === 1
       ? `Heard back from ${rows[0].company || "that application"} yet?`
       : `Heard back on ${rows.length} applications yet?`;
 
-  const html = `
-  <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;color:#0f172a;line-height:1.5">
-    <h2 style="margin:0 0 12px">Time for a quick follow-up check</h2>
-    <ul style="padding-left:18px;margin:0 0 16px">${items}</ul>
-    <p style="margin:0 0 16px">If you've heard back, update the status so your tracker stays accurate.
-    If not, a short, polite follow-up to the recruiter or hiring manager is normal at this point.</p>
-    <p style="margin:0 0 24px"><a href="${SITE}/applications" style="display:inline-block;background:#0ea5e9;color:#020617;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">Update my tracker</a></p>
-    <p style="color:#64748b;font-size:12px">You're getting this because you track job applications on GhostAI.
-    <a href="${unsub}" style="color:#64748b">Turn off these reminders</a>.</p>
-  </div>`;
+  const html = followUpEmail(rows, unsub);
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -59,6 +38,7 @@ async function sendDigest(to: string, rows: (Row & { days: number })[]) {
       body: JSON.stringify({
         from,
         to: [to],
+        reply_to: SUPPORT_EMAIL,
         subject,
         html,
         headers: {
