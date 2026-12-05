@@ -4,13 +4,9 @@
 // Never throws: a failed email must not make Stripe retry the fulfilment.
 
 import { senderAddress } from "./emailFrom";
+import { SITE, SUPPORT_EMAIL, esc, list, p, panel, renderEmail } from "./emailLayout";
 
-const SITE = "https://www.ghostaicorp.com";
-const FOUNDER = "ghostaicorp@gmail.com";
-
-function esc(s: string) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
+const REFUND_NOTE = "Not happy? Email us within 14 days of your payment for a full refund.";
 
 async function send(to: string, subject: string, html: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
@@ -20,7 +16,7 @@ async function send(to: string, subject: string, html: string): Promise<boolean>
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], reply_to: FOUNDER, subject, html }),
+      body: JSON.stringify({ from, to: [to], reply_to: SUPPORT_EMAIL, subject, html }),
     });
     return res.ok;
   } catch {
@@ -28,52 +24,83 @@ async function send(to: string, subject: string, html: string): Promise<boolean>
   }
 }
 
-const wrap = (body: string) =>
-  `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;color:#0f172a;line-height:1.5">${body}</div>`;
-
-const button = (href: string, text: string) =>
-  `<p style="margin:0 0 24px"><a href="${href}" style="display:inline-block;background:#0ea5e9;color:#020617;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">${text}</a></p>`;
-
-function buyerEmail(plan: string): { subject: string; html: string } | null {
+export function buyerEmail(plan: string): { subject: string; html: string } | null {
   if (plan === "cv-rewrite") {
     return {
-      subject: "Your CV Rewrite: reply with your CV",
-      html: wrap(`
-        <h2 style="margin:0 0 12px">Thanks for booking your CV Rewrite</h2>
-        <p style="margin:0 0 12px">To get started, just <strong>reply to this email</strong> with:</p>
-        <ul style="padding-left:18px;margin:0 0 16px">
-          <li>Your current CV (attached)</li>
-          <li>The job ad, or a link to it, or the role you're targeting</li>
-          <li>Your deadline, if you have one</li>
-        </ul>
-        <p style="margin:0 0 16px">You'll get your rewritten CV and a 5-minute video walkthrough of every change within 48 hours of sending it.</p>
-        <p style="margin:0 0 16px">Your lifetime GhostAI access is already active.</p>
-        ${button(`${SITE}/ghost`, "Open GhostAI")}
-        <p style="margin:0 0 4px">Manjot, founder of GhostAI</p>
-        <p style="color:#64748b;font-size:12px">Not happy? Email within 14 days for a full refund.</p>`),
+      subject: "Your CV Rewrite is booked: reply with your CV",
+      html: renderEmail({
+        preheader: "Reply to this email with your CV and the job ad, and I'll get started.",
+        heading: "Your CV Rewrite is booked",
+        body:
+          p("Thank you for your order. To get started, simply <strong>reply to this email</strong> with:") +
+          list([
+            "Your current CV, attached (Word or PDF)",
+            "The job ad, a link to it, or the role you're targeting",
+            "Your deadline, if you have one",
+          ]) +
+          panel(
+            "<strong>What happens next</strong><br>Within 48 hours of receiving your CV, you'll get it back rewritten for your target role, with a 5-minute video walking you through every change."
+          ) +
+          p("Your lifetime GhostAI access is already active, so you can start tailoring other applications straight away.") +
+          p("Manjot<br><span style=\"color:#64748b\">Founder, GhostAI</span>"),
+        cta: { href: `${SITE}/ghost`, label: "Open GhostAI" },
+        footerNote: REFUND_NOTE,
+      }),
     };
   }
   if (plan === "job-hunt-pass") {
     return {
       subject: "Your Job Hunt Pass is active",
-      html: wrap(`
-        <h2 style="margin:0 0 12px">Your Job Hunt Pass is active</h2>
-        <p style="margin:0 0 16px">You have GhostAI Pro for the next 90 days: 45 AI requests a day, interview mock mode, cover letters and application tracking. It doesn't renew, so there's nothing to cancel.</p>
-        ${button(`${SITE}/ghost`, "Open GhostAI")}
-        <p style="color:#64748b;font-size:12px">Questions? Just reply. Not happy? Email within 14 days for a full refund.</p>`),
+      html: renderEmail({
+        preheader: "You have GhostAI Pro for the next 90 days. No renewal, nothing to cancel.",
+        heading: "Your Job Hunt Pass is active",
+        body:
+          p("Thank you for your order. You now have GhostAI Pro for the next 90 days:") +
+          list([
+            "45 AI requests a day to tailor your CV to each job",
+            "Cover letters and interview mock mode",
+            "Application tracking with follow-up reminders",
+          ]) +
+          panel("<strong>No subscription.</strong> The pass doesn't renew, so there's nothing to cancel."),
+        cta: { href: `${SITE}/ghost`, label: "Start tailoring" },
+        footerNote: REFUND_NOTE,
+      }),
     };
   }
   if (plan === "lifetime") {
     return {
-      subject: "Your Lifetime Pass is active",
-      html: wrap(`
-        <h2 style="margin:0 0 12px">Welcome, founding member</h2>
-        <p style="margin:0 0 16px">You have GhostAI Pro for life. One payment, so there's nothing to cancel.</p>
-        ${button(`${SITE}/ghost`, "Open GhostAI")}
-        <p style="color:#64748b;font-size:12px">Questions? Just reply. Not happy? Email within 14 days for a full refund.</p>`),
+      subject: "Welcome, founding member: your Lifetime Pass is active",
+      html: renderEmail({
+        preheader: "You have GhostAI Pro for life. One payment, nothing to cancel.",
+        heading: "Welcome, founding member",
+        body:
+          p("Thank you for backing GhostAI early. Your Lifetime Pass is active, which means GhostAI Pro for every job hunt from now on.") +
+          panel("<strong>One payment.</strong> There's no subscription and nothing to cancel."),
+        cta: { href: `${SITE}/ghost`, label: "Open GhostAI" },
+        footerNote: REFUND_NOTE,
+      }),
     };
   }
   return null;
+}
+
+export function founderAlert(plan: string, buyer: string, buyerSent: boolean, amountPaid?: string) {
+  const next =
+    plan === "cv-rewrite"
+      ? "<br><br><strong>Next step:</strong> wait for their CV (they were asked to reply to the confirmation). The 48 hours start when it arrives."
+      : "";
+  return renderEmail({
+    preheader: `${buyer || "Someone"} bought ${plan}.`,
+    heading: `New sale: ${plan}`,
+    body: panel(
+      `<strong>Buyer:</strong> ${esc(buyer || "unknown")}` +
+        (amountPaid ? `<br><strong>Paid:</strong> ${esc(amountPaid)}` : "") +
+        `<br><strong>Confirmation to buyer:</strong> ${
+          buyerSent ? "sent" : '<span style="color:#dc2626">FAILED, email them yourself</span>'
+        }` +
+        next
+    ),
+  });
 }
 
 export async function sendPurchaseEmails(plan: string, buyer: string, amountPaid?: string) {
@@ -81,18 +108,9 @@ export async function sendPurchaseEmails(plan: string, buyer: string, amountPaid
   if (!mail) return;
 
   const buyerSent = await send(buyer, mail.subject, mail.html);
-
-  const action =
-    plan === "cv-rewrite"
-      ? "<p style=\"margin:0 0 12px\"><strong>Action:</strong> wait for their CV (they were told to reply to the confirmation). The 48 hours start when it arrives.</p>"
-      : "";
   await send(
-    FOUNDER,
+    SUPPORT_EMAIL,
     `New sale: ${plan}${amountPaid ? ` (${amountPaid})` : ""}`,
-    wrap(`
-      <h2 style="margin:0 0 12px">New ${esc(plan)} purchase</h2>
-      <p style="margin:0 0 12px">Buyer: ${esc(buyer || "unknown")}</p>
-      ${action}
-      <p style="margin:0 0 12px">Confirmation email to buyer: ${buyerSent ? "sent" : "<strong>FAILED, email them yourself</strong>"}</p>`)
+    founderAlert(plan, buyer, buyerSent, amountPaid)
   );
 }
