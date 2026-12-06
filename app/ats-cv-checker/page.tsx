@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import EmailCapture from "../components/EmailCapture";
+import FileDropTextarea from "../components/FileDropTextarea";
 
 export default function ATSCheckerPage() {
   const { status: authStatus } = useSession();
@@ -131,18 +132,18 @@ export default function ATSCheckerPage() {
       {/* TOOL */}
       <section className="max-w-6xl mx-auto px-6 pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <textarea
+          <FileDropTextarea
+            label="Your CV"
             value={cv}
-            onChange={(e) => setCv(e.target.value)}
-            placeholder="Paste your full CV here..."
-            className="min-h-[350px] rounded-2xl bg-slate-900 border border-slate-700 p-5 text-white outline-none focus:border-sky-500"
+            onChange={setCv}
+            placeholder="Type or paste your full CV here, or drop in the file..."
           />
 
-          <textarea
+          <FileDropTextarea
+            label="The job description"
             value={jobDescription}
-            onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Paste the job description here..."
-            className="min-h-[350px] rounded-2xl bg-slate-900 border border-slate-700 p-5 text-white outline-none focus:border-sky-500"
+            onChange={setJobDescription}
+            placeholder="Type or paste the job description here, or drop in the file..."
           />
         </div>
 
