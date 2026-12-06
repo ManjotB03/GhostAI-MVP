@@ -2,6 +2,7 @@ import "./globals.css";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 import Providers from "./providers";
+import { SITE_SCHEMA } from "@/lib/schema";
 import { Analytics } from "@vercel/analytics/react";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -39,87 +40,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.className}>
       <body>
-        <Script id="schema-org" type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "Organization",
-                name: "GhostAI",
-                url: "https://www.ghostaicorp.com",
-                logo: "https://www.ghostaicorp.com/ghostai-logo.png",
-              },
-              {
-                "@type": "WebSite",
-                name: "GhostAI",
-                url: "https://www.ghostaicorp.com",
-                description:
-                  "GhostAI is a free job application tracker and CV tailoring tool. Tailor your CV to every job, track every application in one place, and get a reminder when you haven't heard back.",
-              },
-              {
-                "@type": "FAQPage",
-                mainEntity: [
-                  {
-                    "@type": "Question",
-                    name: "Will GhostAI add skills or experience I don't have?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "No. After every CV rewrite, GhostAI compares it with your original CV and flags any new skill, tool, employer, qualification or number for you to confirm before you use it.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "What's the best way to track job applications?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "Use one place that records the role, the date you applied, the CV version you sent and when to follow up. A spreadsheet works until you have 20+ applications. GhostAI's job application tracker does this automatically when you save a tailored CV, and reminds you to follow up after 7 days.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "Is GhostAI only for graduates?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "It's built for anyone job hunting, especially students and graduates sending lots of applications at once. It works for jobs in any country.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "Does it work for graduate programmes and big-company applications?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "Yes. Paste the job description for any role and GhostAI compares your CV against it, flags missing keywords, and suggests stronger wording.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "Is it free?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "Yes. The free plan includes 10 AI requests a day, CV feedback, a match score, and unlimited application tracking. The ATS checker works without an account at all.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "Will GhostAI get me interviews?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "No tool can promise that. GhostAI helps you send more relevant applications and keep on top of them. You stay in control of everything that goes on your CV.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "What happens to my CV?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "Your CV is only used to give you feedback. It's never sold or shared.",
-                    },
-                  },
-                ],
-              },
-            ],
-          })}
-        </Script>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_SCHEMA) }}
+        />
 
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-4ENL3PHNKD"
