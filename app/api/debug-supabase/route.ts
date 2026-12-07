@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabaseServer";
+import { isOwnerEmail } from "@/lib/limits";
 
-const OWNER_EMAIL = "ghostaicorp@gmail.com";
 
 export const runtime = "nodejs";
 
@@ -12,7 +12,7 @@ export async function GET() {
   const session = await getServerSession(authOptions);
   const email = session?.user?.email;
 
-  if (!email || email !== OWNER_EMAIL) {
+  if (!isOwnerEmail(email)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
