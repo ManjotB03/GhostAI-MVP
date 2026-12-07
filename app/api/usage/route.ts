@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabaseServer";
+import { isOwnerEmail } from "@/lib/limits";
 
 const FREE_DAILY_LIMIT = 5;
-const OWNER_EMAIL = "ghostaicorp@gmail.com"; // 🔴 your owner account
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -18,7 +18,7 @@ export async function GET() {
   }
 
   const email = session.user.email;
-  const isOwner = email === OWNER_EMAIL;
+  const isOwner = isOwnerEmail(email);
 
   // 🧑‍💼 Owner = unlimited
   if (isOwner) {

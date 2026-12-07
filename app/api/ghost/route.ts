@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import OpenAI from "openai";
 import { authOptions } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabaseServer";
-import { LIMITS, OWNER_EMAIL, type Tier } from "@/lib/limits";
+import { LIMITS, isOwnerEmail, type Tier } from "@/lib/limits";
 import { TIER_COLUMNS, effectiveTier } from "@/lib/tier";
 
 export const runtime = "nodejs";
@@ -254,7 +254,7 @@ export async function POST(req: Request) {
     }
 
     const email = session.user.email;
-    const isOwner = OWNER_EMAIL.includes(email);
+    const isOwner = isOwnerEmail(email);
 
     const body = await req.json().catch(() => null);
 
@@ -301,7 +301,7 @@ export async function POST(req: Request) {
     if (isOwner || tier === "ultimate") {
       const finalTask = buildFinalTask(userTask, docText, targetRole, memoryText);
       const result = await runAI(finalTask, mode);
-      return NextResponse.json({ result, tier, unlimited: true });
+      return NextResponse.json({ result, tier: isOwner ? "owner" : tier, unlimited: true });
     }
 
     const dailyLimit = LIMITS[tier];

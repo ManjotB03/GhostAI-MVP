@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabaseServer";
-import { OWNER_EMAIL } from "@/lib/limits";
+import { isOwnerEmail } from "@/lib/limits";
 import { TIER_COLUMNS, effectiveTier } from "@/lib/tier";
 
 export const runtime = "nodejs";
@@ -38,7 +38,7 @@ export async function GET() {
     }
 
     // Tell the client the user's tier. Tracking has no cap on any tier.
-    const isOwner = OWNER_EMAIL.some((e) => e.toLowerCase() === email);
+    const isOwner = isOwnerEmail(email);
 
     const { data: userRow } = await supabaseServer
       .from("app_users")
