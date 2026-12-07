@@ -1,11 +1,18 @@
 import "./globals.css";
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import Providers from "./providers";
 import { SITE_SCHEMA } from "@/lib/schema";
 import { Analytics } from "@vercel/analytics/react";
 
-const inter = Inter({ subsets: ["latin"] });
+// Body text: Inter. Headings: Plus Jakarta Sans (see globals.css).
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const display = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const metadata = {
   metadataBase: new URL("https://www.ghostaicorp.com"),
@@ -38,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inter.className}>
+    <html lang="en" className={`${inter.variable} ${display.variable}`}>
       <body>
         <script
           type="application/ld+json"
