@@ -55,11 +55,11 @@ const STEPS = [
 
 const COMPARISON: { row: string; chatgpt: boolean | "partial"; ghost: boolean }[] = [
   { row: "Rewrites CV bullet points", chatgpt: true, ghost: true },
+  { row: "Flags any skill or number it added that isn't in your CV", chatgpt: false, ghost: true },
   { row: "Scores your CV against a specific job", chatgpt: "partial", ghost: true },
   { row: "Remembers which CV you sent where", chatgpt: false, ghost: true },
   { row: "Tracks every application's status", chatgpt: false, ghost: true },
   { row: "Checks in when you haven't heard back", chatgpt: false, ghost: true },
-  { row: "Flags any skill or number it added that isn't in your CV", chatgpt: false, ghost: true },
   { row: "Turns what you did into a result-led proof line", chatgpt: "partial", ghost: true },
 ];
 
@@ -296,6 +296,20 @@ export default function HomePage() {
                 see what&apos;s actually working.
               </p>
 
+              <div className="flex items-start gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-4 py-3 max-w-xl mb-8">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+                  <Check className="h-4 w-4" />
+                </span>
+                <p className="text-sm text-slate-200 leading-relaxed">
+                  <strong className="font-semibold text-white">Nothing added that isn&apos;t true.</strong>{" "}
+                  Any skill, number or claim that wasn&apos;t in your original CV is flagged, so you approve every
+                  change before it goes out.{" "}
+                  <a href="#honest" className="text-emerald-300 hover:text-emerald-200 whitespace-nowrap">
+                    See how
+                  </a>
+                </p>
+              </div>
+
               <div className="flex flex-col sm:flex-row gap-3 mb-5">
                 <Link
                   href="/signup"
@@ -431,6 +445,69 @@ export default function HomePage() {
             </ul>
           </div>
           <TrackerPreview compact />
+        </div>
+      </section>
+
+      {/* ---------------- Honest by design ---------------- */}
+      <section id="honest" className="scroll-mt-20 border-y border-slate-800/70 bg-slate-900/30">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 py-20 sm:py-28 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <SectionLabel>Honest by design</SectionLabel>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-5">
+              Tailored to every job. Nothing added that isn&apos;t true.
+            </h2>
+            <p className="text-slate-400 text-lg leading-relaxed mb-8">
+              Most AI CV tools quietly add skills from the job ad, invent numbers or make your role sound bigger
+              than it was. It looks great until an interviewer asks about it. GhostAI checks every rewrite against
+              your original CV and shows you anything new, so you stay in control.
+            </p>
+            <ul className="space-y-4">
+              {[
+                "New skills, tools, employers or qualifications are flagged",
+                "Numbers and results you never gave are flagged",
+                "Wording that overstates your role (\"led\" when you \"helped\") is flagged",
+                "Confirm it or remove it in one click",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3 text-slate-200">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+                    <Check className="h-4 w-4" />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6 shadow-2xl">
+            <p className="text-[11px] uppercase tracking-wide text-slate-500 mb-4">Example · tailoring for a Project Manager role</p>
+            <div className="mb-4">
+              <p className="text-xs font-semibold text-slate-400 mb-1.5">Your original CV</p>
+              <p className="rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-300">
+                Helped coordinate the rollout of a new booking system across 3 offices.
+              </p>
+            </div>
+            <div className="mb-4">
+              <p className="text-xs font-semibold text-slate-400 mb-1.5">AI suggestion</p>
+              <p className="rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-300 leading-relaxed">
+                <mark className="rounded bg-amber-400/20 px-1 text-amber-200">Led</mark> the rollout of a new booking
+                system across 3 offices using{" "}
+                <mark className="rounded bg-amber-400/20 px-1 text-amber-200">Agile and Jira</mark>,{" "}
+                <mark className="rounded bg-amber-400/20 px-1 text-amber-200">cutting admin time by 30%</mark>.
+              </p>
+            </div>
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/[0.07] p-3">
+              <p className="text-sm font-semibold text-amber-200 mb-2">3 things to check before you use this</p>
+              <ul className="space-y-1.5 text-sm text-slate-300">
+                <li>&ldquo;Led&rdquo;: your CV says you helped coordinate</li>
+                <li>&ldquo;Agile and Jira&rdquo;: not in your CV</li>
+                <li>&ldquo;30%&rdquo;: a number you didn&apos;t give</li>
+              </ul>
+              <div className="mt-3 flex gap-2">
+                <span className="rounded-md bg-slate-800 px-2.5 py-1 text-xs text-slate-200">Yes, that&apos;s true</span>
+                <span className="rounded-md bg-slate-800 px-2.5 py-1 text-xs text-slate-200">Remove it</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
