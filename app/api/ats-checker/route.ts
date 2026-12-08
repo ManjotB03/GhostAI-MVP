@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { isOwnerEmail } from "@/lib/limits";
 
 export const runtime = "nodejs";
 
@@ -73,8 +76,12 @@ export async function POST(request: Request) {
   try {
     if (hits.size > 5000) sweep();
 
+    // Founder accounts skip the hourly cap.
+    const session = await getServerSession(authOptions).catch(() => null);
+    const isOwner = isOwnerEmail(session?.user?.email);
+
     const ip = getClientIp(request);
-    const limited = rateLimit(ip);
+    const limited = isOwner ? { ok: true, retryAfterSec: 0 } : rateLimit(ip);
 
     if (!limited.ok) {
       return NextResponse.json(
