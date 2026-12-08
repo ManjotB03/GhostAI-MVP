@@ -112,6 +112,12 @@ export default function PrivacyPage() {
               delete, or request a copy of your personal information. You can
               contact us to make a privacy-related request.
             </p>
+            <p className="mt-3">
+              You can delete your account yourself at any time from the{" "}
+              <Link href="/account" className="text-sky-400 hover:text-sky-300">Account</Link> page. This
+              permanently deletes your login, applications, saved CVs, chat history and reminders, and cancels
+              any subscription.
+            </p>
           </section>
 
           <section>
