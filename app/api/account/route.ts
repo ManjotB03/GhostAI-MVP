@@ -4,8 +4,37 @@ import { authOptions } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { stripe } from "@/lib/stripe";
 import { isOwnerEmail } from "@/lib/limits";
+import { TIER_COLUMNS } from "@/lib/tier";
+import { describePlan } from "@/lib/plan";
 
 export const runtime = "nodejs";
+
+// GET /api/account
+// The signed-in user's plan and today's AI usage, for the Account and Pricing pages.
+export async function GET() {
+  const session = await getServerSession(authOptions);
+  const email = session?.user?.email?.trim().toLowerCase();
+  if (!email) return NextResponse.json({ error: "Please log in first." }, { status: 401 });
+
+  const match = likeEmail(email);
+  const { data: row } = await supabaseServer
+    .from("app_users")
+    .select(TIER_COLUMNS)
+    .ilike("email", match)
+    .maybeSingle();
+
+  const plan = describePlan(row as any, isOwnerEmail(email));
+
+  const today = new Date().toISOString().slice(0, 10);
+  const { data: usage } = await supabaseServer
+    .from("ai_usage")
+    .select("count")
+    .eq("email", session!.user!.email!)
+    .eq("date", today)
+    .maybeSingle();
+
+  return NextResponse.json({ email, plan, usedToday: Number((usage as any)?.count ?? 0) });
+}
 
 // DELETE /api/account  body: { confirm: "DELETE" }
 // Permanently deletes the signed-in user's GhostAI account and data:
