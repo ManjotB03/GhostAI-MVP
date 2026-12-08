@@ -1,8 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
+
+type Plan = {
+  key: string;
+  name: string;
+  aiPerDay: number | null;
+  interviewMock: boolean;
+  endsAt: string | null;
+};
+
+function niceDate(iso: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+}
 
 export default function AccountPage() {
   const { data: session, status } = useSession();
@@ -11,6 +27,23 @@ export default function AccountPage() {
   const [error, setError] = useState("");
 
   const email = session?.user?.email || "";
+
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [usedToday, setUsedToday] = useState(0);
+  const [planError, setPlanError] = useState(false);
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    fetch("/api/account")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => {
+        setPlan(d.plan);
+        setUsedToday(Number(d.usedToday) || 0);
+      })
+      .catch(() => setPlanError(true));
+  }, [status]);
+
+  const paid = plan ? plan.key !== "free" && plan.key !== "pass_ended" : false;
 
   async function deleteAccount() {
     setError("");
@@ -73,6 +106,62 @@ export default function AccountPage() {
             <p className="text-slate-400 mb-8">
               Signed in as <span className="text-slate-200">{email}</span>
             </p>
+
+            <section className="rounded-2xl border border-sky-500/30 bg-slate-900/60 p-6 mb-6">
+              <h2 className="text-lg font-semibold mb-3">Your plan</h2>
+              {!plan && !planError && <p className="text-sm text-slate-400">Loading your plan…</p>}
+              {planError && (
+                <p className="text-sm text-slate-400">We couldn&apos;t load your plan just now. Please refresh the page.</p>
+              )}
+              {plan && (
+                <>
+                  <div className="flex flex-wrap items-center gap-3 mb-4">
+                    <span
+                      className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                        paid ? "bg-sky-500 text-slate-950" : "bg-slate-800 text-slate-200"
+                      }`}
+                    >
+                      {plan.name}
+                    </span>
+                    {plan.key === "owner" && (
+                      <span className="text-sm text-slate-300">Everything is unlocked. You never need to buy a plan.</span>
+                    )}
+                    {plan.key === "pass" && plan.endsAt && (
+                      <span className="text-sm text-slate-300">Active until {niceDate(plan.endsAt)}</span>
+                    )}
+                    {plan.key === "pass_ended" && plan.endsAt && (
+                      <span className="text-sm text-slate-400">Your Job Hunt Pass ended on {niceDate(plan.endsAt)}</span>
+                    )}
+                    {plan.key === "lifetime" && <span className="text-sm text-slate-300">Never expires</span>}
+                  </div>
+                  <ul className="text-sm text-slate-300 space-y-1.5 mb-4">
+                    <li>
+                      AI requests:{" "}
+                      <span className="text-white font-medium">
+                        {plan.aiPerDay === null
+                          ? "unlimited"
+                          : `${Math.min(usedToday, plan.aiPerDay)} of ${plan.aiPerDay} used today`}
+                      </span>
+                    </li>
+                    <li>
+                      Interview mock mode:{" "}
+                      <span className="text-white font-medium">{plan.interviewMock ? "included" : "not included"}</span>
+                    </li>
+                    <li>
+                      Application tracking: <span className="text-white font-medium">unlimited</span>
+                    </li>
+                  </ul>
+                  {!paid && (
+                    <Link
+                      href="/pricing"
+                      className="inline-block rounded-lg bg-sky-500 hover:bg-sky-400 px-4 py-2 text-sm font-semibold text-slate-950 transition"
+                    >
+                      See plans
+                    </Link>
+                  )}
+                </>
+              )}
+            </section>
 
             <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 mb-6">
               <h2 className="text-lg font-semibold mb-2">Your data</h2>

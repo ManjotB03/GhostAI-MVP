@@ -45,6 +45,20 @@ export default function PricingPage() {
   // Only show the Lifetime card while the founding sale is actually open.
   const [lifetimeOpen, setLifetimeOpen] = useState(false);
 
+  // The signed-in user's current plan, so we don't sell them what they already have.
+  const [plan, setPlan] = useState<{ key: string; name: string; endsAt: string | null } | null>(null);
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    fetch("/api/account")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setPlan(d?.plan || null))
+      .catch(() => setPlan(null));
+  }, [status]);
+  const hasPassAccess = !!plan && ["owner", "pass", "lifetime", "pro", "ultimate"].includes(plan.key);
+  const endsOn = plan?.endsAt
+    ? new Date(plan.endsAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })
+    : "";
+
   useEffect(() => {
     fetch("/api/lifetime")
       .then((r) => r.json())
@@ -104,6 +118,20 @@ export default function PricingPage() {
         </p>
         <p className="text-slate-500 text-sm mb-10">Prices in GBP; checkout shows your local currency. 14-day full refund.</p>
 
+        {plan && (
+          <div className="mx-auto mb-10 max-w-2xl rounded-xl border border-sky-500/30 bg-sky-500/10 px-5 py-4 text-sm text-slate-200">
+            <span className="text-slate-400">Your plan: </span>
+            <strong className="text-white">{plan.name}</strong>
+            {plan.key === "owner" && <> · everything is unlocked, so you don&apos;t need to buy anything.</>}
+            {plan.key === "pass" && endsOn && <> · active until {endsOn}.</>}
+            {plan.key === "lifetime" && <> · never expires.</>}
+            {plan.key === "pass_ended" && endsOn && <> · your Job Hunt Pass ended on {endsOn}.</>}{" "}
+            <Link href="/account" className="text-sky-300 hover:text-sky-200 whitespace-nowrap">
+              View account
+            </Link>
+          </div>
+        )}
+
         <div
           className={`grid grid-cols-1 md:grid-cols-2 gap-5 text-left ${
             lifetimeOpen ? "lg:grid-cols-4" : "lg:grid-cols-3"
@@ -145,13 +173,19 @@ export default function PricingPage() {
               <li className="flex gap-2"><Tick />Interview mock mode</li>
               <li className="flex gap-2"><Tick />Flags anything added that isn&apos;t in your CV</li>
             </ul>
-            <button
-              onClick={handleJobHuntPass}
-              disabled={passLoading}
-              className="w-full py-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition disabled:opacity-70"
-            >
-              {passLoading ? "Opening checkout..." : "Get the Job Hunt Pass"}
-            </button>
+            {hasPassAccess ? (
+              <div className="w-full py-3 rounded-lg border border-sky-500/40 bg-sky-500/10 text-center text-sky-200 font-semibold">
+                {plan?.key === "pass" ? "You have this" : "Included in your plan"}
+              </div>
+            ) : (
+              <button
+                onClick={handleJobHuntPass}
+                disabled={passLoading}
+                className="w-full py-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition disabled:opacity-70"
+              >
+                {passLoading ? "Opening checkout..." : "Get the Job Hunt Pass"}
+              </button>
+            )}
           </div>
 
           {/* LIFETIME (only while the founding sale is open) */}
