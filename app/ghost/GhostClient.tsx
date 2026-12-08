@@ -733,6 +733,12 @@ ${jd}`
             >
               📋 Application Tracker
             </Link>
+            <Link
+              href="/account"
+              className="block w-full text-center bg-slate-900 border border-slate-700 text-slate-200 px-4 py-2 rounded-lg hover:bg-slate-800 transition text-sm mb-2"
+            >
+              Account
+            </Link>
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}
@@ -761,6 +767,12 @@ ${jd}`
                 {mobileHistoryOpen ? "Hide History" : "Show History"}
               </button>
 
+              <Link
+                href="/account"
+                className="ml-auto mr-2 bg-slate-900 border border-slate-700 text-slate-200 px-4 py-2 rounded-lg hover:bg-slate-800 transition text-sm"
+              >
+                Account
+              </Link>
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: "/login" })}

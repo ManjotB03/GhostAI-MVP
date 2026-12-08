@@ -421,6 +421,9 @@ export default function ApplicationsPage() {
             >
               Pricing
             </Link>
+            <Link href="/account" className="text-sm text-slate-300 hover:text-white transition">
+              Account
+            </Link>
             <button
               onClick={() => signOut({ callbackUrl: "/login" })}
               className="text-sm text-slate-300 border border-slate-700 rounded-lg px-3 py-1.5 hover:bg-slate-900 transition"
