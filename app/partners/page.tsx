@@ -1,0 +1,204 @@
+import Link from "next/link";
+import SimplePageShell from "../components/SimplePageShell";
+
+export const metadata = {
+  title: "For coaches & organisations – GhostAI",
+  description:
+    "Give your clients, learners or leavers an honest job-search tool: tailored CVs with nothing invented, every application tracked, and follow-up reminders.",
+};
+
+const EMAIL = "ghostaicorp@gmail.com";
+const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("GhostAI for my clients")}`;
+
+const CLIENT_GETS = [
+  "Their CV tailored to each job description, with a match score and the keywords they're missing",
+  "Every skill, number or claim that wasn't in their original CV flagged for them to approve or remove",
+  "Every application tracked in one place, with the CV version they sent",
+  "An email reminder when an application has gone quiet for 7 or 14 days",
+  "Cover letters drafted from the job ad, plus interview practice with feedback",
+];
+
+const WHO = [
+  {
+    title: "Career coaches",
+    body: "Your clients apply for jobs between sessions. GhostAI keeps that work organised and honest, so sessions go on strategy, not admin.",
+  },
+  {
+    title: "CV writers",
+    body: "Once you've delivered the CV, clients still have to adapt it to dozens of jobs. GhostAI is the self-serve next step.",
+  },
+  {
+    title: "HR advisers & outplacement",
+    body: "For small redundancies where full outplacement isn't in the budget, give each leaver a tool that helps them land on their feet.",
+  },
+  {
+    title: "Bootcamps, colleges & universities",
+    body: "Graduates face 30+ applications after the course ends. GhostAI helps them tailor, track and follow up.",
+  },
+  {
+    title: "Charities & employability programmes",
+    body: "Help the people you support apply with confidence, without overstating their experience.",
+  },
+];
+
+const STEPS = [
+  {
+    n: "1",
+    title: "Try it yourself",
+    body: "Email me and I'll set you up with full access, so you can test it on a real CV and job ad first.",
+  },
+  {
+    n: "2",
+    title: "Get a code for your group",
+    body: "If it's useful, I'll create a code for your clients or learners that unlocks the Job Hunt Pass.",
+  },
+  {
+    n: "3",
+    title: "Tell me what's missing",
+    body: "Your feedback shapes what gets built next. You'll be talking to the founder, not a sales team.",
+  },
+];
+
+export default function PartnersPage() {
+  return (
+    <SimplePageShell>
+      <div className="max-w-4xl mx-auto px-5 sm:px-6 py-16">
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-sky-400 mb-3">
+          For coaches &amp; organisations
+        </p>
+        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6">
+          Help the people you support apply smarter, and honestly.
+        </h1>
+        <p className="text-lg text-slate-300 leading-relaxed mb-8 max-w-3xl">
+          GhostAI is a job-search tool for people applying to lots of roles. It tailors their CV to
+          each job without inventing anything, tracks every application, and reminds them to follow up.
+          I work directly with coaches and organisations who want to offer it to their clients.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3 mb-14">
+          <a
+            href={MAILTO}
+            className="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-center transition"
+          >
+            Email me about your clients
+          </a>
+          <Link
+            href="/ats-cv-checker"
+            className="px-6 py-3 rounded-xl border border-slate-700 hover:bg-slate-800 font-semibold text-center transition"
+          >
+            Try the free ATS check (no signup)
+          </Link>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-7 mb-12">
+          <h2 className="text-xl font-bold mb-4">What your clients get</h2>
+          <ul className="space-y-3">
+            {CLIENT_GETS.map((f) => (
+              <li key={f} className="flex gap-3 text-slate-200">
+                <span className="text-sky-400">✓</span>
+                {f}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-7 mb-14">
+          <h2 className="text-xl font-bold mb-3">Nothing added that isn&apos;t true</h2>
+          <p className="text-slate-300 leading-relaxed">
+            Most AI CV tools will happily add a skill or a percentage that sounds good. That&apos;s a risk
+            for your clients: one invented claim can unravel an interview. GhostAI compares every
+            suggestion with the original CV and flags anything new, so your client decides
+            &quot;yes, that&apos;s true&quot; or removes it before anything is sent.
+          </p>
+        </div>
+
+        <h2 className="text-2xl font-bold mb-6">Who it&apos;s for</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-14">
+          {WHO.map((w) => (
+            <div key={w.title} className="rounded-2xl border border-slate-800 bg-slate-900/40 p-5">
+              <h3 className="font-semibold mb-2">{w.title}</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">{w.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <h2 className="text-2xl font-bold mb-6">How it works</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-14">
+          {STEPS.map((s) => (
+            <div key={s.n} className="rounded-2xl border border-slate-800 bg-slate-900/40 p-5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sky-500/15 text-sky-300 font-bold mb-3">
+                {s.n}
+              </span>
+              <h3 className="font-semibold mb-2">{s.title}</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">{s.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div id="data" className="rounded-2xl border border-slate-800 bg-slate-900/50 p-7 mb-14 scroll-mt-20">
+          <h2 className="text-xl font-bold mb-4">What happens to your clients&apos; CVs</h2>
+          <ul className="space-y-3 text-slate-300 leading-relaxed">
+            <li className="flex gap-3">
+              <span aria-hidden className="text-sky-400">🔒</span>
+              <span>Uploaded files are turned into text and are not stored on our servers.</span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden className="text-sky-400">🔒</span>
+              <span>
+                The CV text is remembered in the user&apos;s own browser. It&apos;s only kept with their
+                account if they choose &quot;Save to my account&quot;, and they can remove it any time.
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden className="text-sky-400">🔒</span>
+              <span>
+                Applications they track, and chats they keep, are stored with their account until they
+                delete them.
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden className="text-sky-400">🔒</span>
+              <span>
+                Anyone can delete their account from the Account page. That permanently removes their
+                login, applications, saved CVs, chat history and reminders.
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden className="text-sky-400">🔒</span>
+              <span>AI suggestions are generated using OpenAI&apos;s API.</span>
+            </li>
+          </ul>
+          <p className="mt-4 text-sm text-slate-400">
+            Full details are in the{" "}
+            <Link href="/privacy" className="text-sky-400 hover:text-sky-300 underline-offset-2 hover:underline">
+              privacy policy
+            </Link>
+            .
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-7 mb-12">
+          <h2 className="text-xl font-bold mb-3">Who you&apos;ll be working with</h2>
+          <p className="text-slate-300 leading-relaxed">
+            I&apos;m Manjot, the founder of GhostAI, based in Leicester. I built it after my own job hunt
+            felt like sending CVs into a void. GhostAI helps people prepare stronger applications. It
+            doesn&apos;t guarantee interviews or offers, and users stay in control of everything on
+            their CV.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-7 text-center">
+          <h2 className="text-2xl font-bold mb-2">Want to try it with your clients?</h2>
+          <p className="text-slate-300 mb-5">
+            Email me with a line about who you support. I aim to reply within 2 working days.
+          </p>
+          <a
+            href={MAILTO}
+            className="inline-block px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition"
+          >
+            {EMAIL}
+          </a>
+        </div>
+      </div>
+    </SimplePageShell>
+  );
+}

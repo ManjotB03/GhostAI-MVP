@@ -742,6 +742,7 @@ export default function HomePage() {
               <p className="text-sm font-semibold mb-3">Company</p>
               <ul className="space-y-2 text-sm text-slate-400">
                 <li><Link href="/about" className="hover:text-slate-200 transition">About</Link></li>
+                <li><Link href="/partners" className="hover:text-slate-200 transition">For coaches &amp; organisations</Link></li>
                 <li><Link href="/contact" className="hover:text-slate-200 transition">Contact</Link></li>
               </ul>
             </div>

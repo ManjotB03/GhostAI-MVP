@@ -147,6 +147,17 @@ export default function ATSCheckerPage() {
           />
         </div>
 
+        <p className="mt-4 flex items-start gap-2 text-xs text-slate-400 leading-relaxed">
+          <span aria-hidden className="text-sky-400">🔒</span>
+          <span>
+            Your CV and the job description are sent to our AI provider (OpenAI) to work out your score,
+            then discarded. We don&apos;t save them, and uploaded files aren&apos;t stored.{" "}
+            <a href="/privacy" className="text-sky-400 hover:text-sky-300 underline-offset-2 hover:underline">
+              Privacy policy
+            </a>
+          </span>
+        </p>
+
         <button
           onClick={handleCheck}
           disabled={loading}
