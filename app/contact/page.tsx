@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SimplePageShell from "../components/SimplePageShell";
 
 export const metadata = {
@@ -27,6 +28,13 @@ export default function ContactPage() {
         </a>
 
         <p className="text-slate-400 mt-8">I aim to reply within 2 working days.</p>
+        <p className="text-slate-400 mt-3">
+          Coach, CV writer or organisation?{" "}
+          <Link href="/partners" className="text-sky-400 hover:text-sky-300">
+            See how GhostAI works with partners
+          </Link>
+          .
+        </p>
       </div>
     </SimplePageShell>
   );
