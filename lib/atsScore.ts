@@ -166,6 +166,7 @@ const STOP = new Set(
     "office full time part permanent contract join looking seeking responsible responsibilities requirements required essential desirable " +
     "skills skill knowledge understanding key will help support provide make take including such other ideal successful person people " +
     "first one two three level levels high highly us our we're you'll you're it's they're " +
+    "proven plus growing membership qualification qualifications member members preferred bonus " +
     // generic verbs that say nothing about fit
     "manage manages managing managed lead leads leading led produce produces producing deliver delivers delivering delivered " +
     "coordinate coordinates coordinating own owns owning drive drives driving develop develops developing ensure ensures ensuring " +
@@ -181,29 +182,64 @@ function tokens(text: string) {
   );
 }
 
-// "budgets" should match "budget"/"budgeting"; "forecasting" should match "forecast".
+// "budgets" should match "budget"/"budgeting", "kpis" should match "kpi".
 function stem(w: string) {
-  return w.length > 5 ? w.replace(/(ing|ed|es|s)$/, "") : w;
+  if (w.length > 5) return w.replace(/(ing|ed|es|s)$/, "");
+  return w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
 }
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Is this word written like a tool, standard or acronym somewhere in the ad?
+// All caps or with a digit ("SAP", "3PL", "PRINCE2"), or Capitalised mid-sentence ("Primavera").
+// The first line (job title and location) doesn't count, so towns like "Leeds" aren't keywords.
+function looksLikeTerm(job: string, w: string) {
+  const body = job.split("\n").slice(1).join("\n");
+  for (const m of body.matchAll(new RegExp(`(^|[^A-Za-z0-9])(${esc(w)})(?![A-Za-z0-9])`, "gi"))) {
+    const orig = m[2];
+    if (/\d/.test(orig) || (orig.length >= 2 && orig === orig.toUpperCase() && /[A-Z]/.test(orig))) return true;
+    const before = body.slice(0, m.index! + m[1].length).trimEnd();
+    if (/^[A-Z][a-z]/.test(orig) && before && !/[.:;!?\n(]$/.test(before)) return true;
+  }
+  return false;
+}
 
 export function keywordMatch(cvText: string, jobText: string, max = 25): KeywordMatch | null {
   const job = String(jobText || "");
   if (words(job).length < 60) return null; // not a job ad
 
+  // Two-word phrases that repeat ("supply chain", "demand planning", "six sigma") count as one keyword.
+  const phraseCounts = new Map<string, number>();
+  for (const sentence of job.toLowerCase().split(/[\n.,;:()!?]+/)) {
+    const ws = sentence.match(/[a-z0-9][a-z0-9+#&/-]*/g) || [];
+    for (let i = 0; i + 1 < ws.length; i++) {
+      const [a, b] = [ws[i], ws[i + 1]];
+      if (a.length >= 3 && b.length >= 3 && !STOP.has(a) && !STOP.has(b)) {
+        phraseCounts.set(`${a} ${b}`, (phraseCounts.get(`${a} ${b}`) || 0) + 1);
+      }
+    }
+  }
+  const phrases = [...phraseCounts.entries()].filter(([, n]) => n >= 2);
+  const inPhrase = new Set(phrases.flatMap(([p]) => p.split(" ")));
+
   const counts = new Map<string, number>();
-  for (const t of tokens(job)) counts.set(t, (counts.get(t) || 0) + 1);
-  // Keep words that repeat, or that the ad writes with a capital/digit (tools, standards: "PRINCE2", "ISO", "P6").
-  const keywords = [...counts.entries()]
-    .filter(([w, n]) => n >= 2 || /[A-Z0-9]/.test(job.match(new RegExp(`\\b${esc(w)}\\b`, "i"))?.[0] || ""))
+  for (const t of tokens(job)) if (!inPhrase.has(t)) counts.set(t, (counts.get(t) || 0) + 1);
+  // Single words: keep ones that repeat, or that are written like a tool/standard/acronym.
+  const singles = [...counts.entries()].filter(([w, n]) => n >= 2 || looksLikeTerm(job, w));
+
+  const keywords = [...phrases, ...singles]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, max)
     .map(([w]) => w);
   if (keywords.length < 5) return null;
 
   const cv = String(cvText || "").toLowerCase();
-  const has = (w: string) => new RegExp(`(^|[^a-z0-9])${esc(stem(w))}`, "i").test(cv);
+  // A phrase matches if its words appear next to each other in the CV (allowing "and"/"&" between).
+  const has = (w: string) =>
+    new RegExp(
+      `(^|[^a-z0-9])${w.split(" ").map((p) => esc(stem(p))).join("[a-z]*(?:\\s+(?:and|&)\\s+|[\\s-]+)")}`,
+      "i"
+    ).test(cv);
   const matched = keywords.filter(has);
   const missing = keywords.filter((w) => !has(w));
   return { percent: Math.round((matched.length / keywords.length) * 100), matched, missing };

@@ -3,6 +3,7 @@ import OpenAI from "openai";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { isOwnerEmail } from "@/lib/limits";
+import { keywordMatch, scoreCv } from "@/lib/atsScore";
 
 export const runtime = "nodejs";
 
@@ -124,50 +125,48 @@ export async function POST(request: Request) {
     const cv = cvRaw.slice(0, MAX_CV_CHARS);
     const jobDescription = jdRaw.slice(0, MAX_JD_CHARS);
 
-    const completion = await client.chat.completions.create({
-      model: process.env.OPENAI_ATS_MODEL || "gpt-4.1-mini",
-      temperature: 0.2,
-      // Force valid JSON so we can't get prose back.
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content:
-            'You are an ATS expert. Return ONLY valid JSON in this exact structure: { "score": number, "matchedKeywords": string[], "missingKeywords": string[], "improvements": string[] }. "score" is 0-100 for ATS-friendliness and keyword match against the job description. "improvements" must contain exactly 3 concise, specific items.',
-        },
-        {
-          role: "user",
-          content: `CV:\n${cv}\n\nJob description:\n${jobDescription}`,
-        },
-      ],
-    });
+    // The score and keywords are calculated, so the same CV and job ad always
+    // get the same result. Overall = 60% keyword match + 40% CV format checks.
+    const format = scoreCv(cv);
+    const kw = keywordMatch(cv, jobDescription, 30);
+    const score = kw ? Math.round(kw.percent * 0.6 + format.score * 0.4) : format.score;
 
-    const raw = completion.choices?.[0]?.message?.content?.trim() || "";
-
-    // Safe parse: never let a bad model response 500 the front door.
-    let parsed: any = null;
+    // The AI only writes the 3 improvements. If it fails, the visitor still gets their score.
+    let improvements: string[] = [];
     try {
-      parsed = JSON.parse(raw);
-    } catch {
-      parsed = null;
+      const completion = await client.chat.completions.create({
+        model: process.env.OPENAI_ATS_MODEL || "gpt-4.1-mini",
+        temperature: 0.2,
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content:
+              'You are an ATS and CV expert. Return ONLY valid JSON: { "improvements": string[] } with exactly 3 concise, specific improvements that would make this CV a better match for this job. ' +
+              "Only point out problems that are actually in the CV. Never suggest adding experience, skills, dates or numbers the person doesn't have; say \"if you have it\" where relevant. Do not give a score.",
+          },
+          {
+            role: "user",
+            content: `CV:\n${cv}\n\nJob description:\n${jobDescription}${
+              kw?.missing.length ? `\n\nKeywords from the job ad not found in the CV: ${kw.missing.join(", ")}` : ""
+            }`,
+          },
+        ],
+      });
+      const parsed = JSON.parse(completion.choices?.[0]?.message?.content?.trim() || "{}");
+      improvements = toStringArray(parsed?.improvements, 3);
+    } catch (e: any) {
+      console.error("ATS CHECKER AI ERROR:", e?.message || e);
     }
 
-    if (!parsed || typeof parsed !== "object") {
-      return NextResponse.json(
-        {
-          error:
-            "Could not analyse that. Please try again with plain text CV and job description.",
-        },
-        { status: 502 }
-      );
-    }
-
-    // Validate + normalise the shape before returning it to the client.
     const result = {
-      score: clampScore(parsed.score),
-      matchedKeywords: toStringArray(parsed.matchedKeywords),
-      missingKeywords: toStringArray(parsed.missingKeywords),
-      improvements: toStringArray(parsed.improvements, 3),
+      score: clampScore(score),
+      formatScore: format.score,
+      keywordPercent: kw ? kw.percent : null,
+      checks: format.checks,
+      matchedKeywords: kw ? kw.matched.slice(0, 15) : [],
+      missingKeywords: kw ? kw.missing.slice(0, 15) : [],
+      improvements,
     };
 
     return NextResponse.json(result);
