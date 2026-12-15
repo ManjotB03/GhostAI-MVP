@@ -441,11 +441,15 @@ ${jd}`
     if (!f) return;
 
     const lowerName = f.name.toLowerCase();
-    const allowed = lowerName.endsWith(".pdf") || lowerName.endsWith(".txt") || lowerName.endsWith(".md");
+    const allowed = [".pdf", ".docx", ".txt", ".md"].some((ext) => lowerName.endsWith(ext));
 
     if (!allowed) {
       setFile(null);
-      setFileWarning("Unsupported file type. Please upload a PDF, TXT, or MD file.");
+      setFileWarning(
+        lowerName.endsWith(".doc")
+          ? "Old .doc files aren't supported. Save it as .docx or PDF, or paste the text."
+          : "Unsupported file type. Please upload a PDF, Word (.docx) or .txt file."
+      );
       return;
     }
 
@@ -948,7 +952,7 @@ ${jd}`
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept=".pdf,.txt,.md"
+                    accept=".pdf,.docx,.txt,.md"
                     className="hidden"
                     onChange={(e) => handleFileSelected(e.target.files?.[0] || null)}
                   />
@@ -980,7 +984,7 @@ ${jd}`
 
                 {!file && (
                   <div className="text-xs text-slate-500">
-                    Supported: PDF, TXT, MD
+                    Supported: PDF, Word (.docx), TXT
                   </div>
                 )}
 
