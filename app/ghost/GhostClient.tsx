@@ -182,18 +182,24 @@ export default function GhostClient({
       .finally(() => setCheckingClaims(false));
   };
 
-  // Ask the AI to correct one flagged claim in the current CV, then re-check.
-  const fixClaim = async (c: { claim: string; where: string }) => {
-    if (fixingClaim) return;
-    setFixingClaim(c.claim);
+  // Ask the AI to correct flagged claims (one, or all at once) in the current answer, then re-check.
+  // fixingClaim holds the claim being fixed, or FIX_ALL while fixing everything.
+  const fixClaims = async (list: { claim: string; where: string }[], key: string) => {
+    if (fixingClaim || list.length === 0) return;
+    setFixingClaim(key);
     try {
+      const problems = list.map((c, i) => `${i + 1}) ${c.claim}${c.where ? ` (in: "${c.where}")` : ""}`);
       const task = [
-        "Below is my tailored CV. One part is not supported by my original CV (attached).",
-        `Problem: ${c.claim}${c.where ? ` (in: "${c.where}")` : ""}.`,
-        "Rewrite only that part so it matches what my original CV actually says (same strength, no invented facts or numbers).",
-        "Change nothing else. Return the full corrected CV only.",
+        `Below is the text you gave me. ${
+          list.length === 1 ? "One part is" : `${list.length} parts are`
+        } not supported by my original CV (attached).`,
+        "Problems:",
+        ...problems,
+        "Rewrite only those parts so they match what my original CV actually says (same strength, no invented facts or numbers). " +
+          "If something can't be supported, use a placeholder like [X%] or remove it.",
+        "Change nothing else and keep the same headings and format. Return the full corrected text only.",
         "",
-        "Tailored CV:",
+        "Text:",
         response.slice(0, 10000),
       ].join("\n");
       const res = await fetch("/api/ghost", {
@@ -216,6 +222,8 @@ export default function GhostClient({
       setFixingClaim(null);
     }
   };
+  const fixClaim = (c: { claim: string; where: string }) => fixClaims([c], c.claim);
+  const FIX_ALL = "__all__";
   const [savingApplication, setSavingApplication] = useState(false);
   const [applicationSaved, setApplicationSaved] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -1264,9 +1272,29 @@ ${jd}`
                   <p>Checking the rewrite against your original CV…</p>
                 ) : claims && claims.length > 0 ? (
                   <>
-                    <p className="font-semibold mb-2">
-                      Check before you use this: these weren&apos;t in your original CV
-                    </p>
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-semibold">
+                        Check before you use this: these weren&apos;t in your original CV
+                      </p>
+                      {(() => {
+                        const open = claims.filter((c) => !confirmedClaims.includes(c.claim));
+                        return open.length > 1 ? (
+                          <button
+                            type="button"
+                            disabled={!!fixingClaim}
+                            onClick={() => fixClaims(open, FIX_ALL)}
+                            className="text-xs rounded-md bg-amber-400 text-slate-950 font-semibold px-3 py-1.5 hover:bg-amber-300 disabled:opacity-60"
+                          >
+                            {fixingClaim === FIX_ALL ? "Fixing all…" : `Fix all ${open.length}`}
+                          </button>
+                        ) : null;
+                      })()}
+                    </div>
+                    {claims.filter((c) => !confirmedClaims.includes(c.claim)).length > 1 && (
+                      <p className="text-xs text-amber-200/80 mb-2">
+                        Mark anything that&apos;s true as &quot;It&apos;s true, keep it&quot; first, then Fix all fixes the rest.
+                      </p>
+                    )}
                     <ul className="space-y-1.5 mb-2">
                       {claims.map((c, i) => {
                         const ok = confirmedClaims.includes(c.claim);
