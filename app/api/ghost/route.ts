@@ -126,6 +126,17 @@ GhostAI answered: ${response}`;
   return cleanMemoryText(chunks.join("\n\n---\n\n")).slice(0, 5000);
 }
 
+// The model doesn't know today's date; without it, it calls recent dates "in the future".
+function todayLine() {
+  const d = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+  return `Today's date is ${d}. Dates up to today are in the past, and "Present" means the person is in that role now.`;
+}
+
+// Rules shared by every CV review.
+const REVIEW_RULES = `- Never invent experience, employers, dates, numbers or qualifications, and never suggest a specific replacement date or figure. If something looks wrong or is missing, ask the candidate to check it or fill it in, using a placeholder like [X%] or [start date].
+- Only point out problems that are actually in this CV. If a check passes (for example, there is no home address or photo), don't mention it.
+- Do not give an ATS score or percentage; GhostAI calculates that separately.`;
+
 const GENERAL_ROLE_NOTE =
   "None chosen. This is a general CV review: judge the CV on its own merits for the kind of roles it already points to. Do not tailor it to an unrelated job title or add keywords for one.";
 
@@ -142,9 +153,10 @@ CV (use as the only source of facts):
 ${clippedDoc}
 
 IMPORTANT:
+- ${todayLine()}
 - Give honest, specific feedback a good recruiter would give. Quote the CV's own lines when you point at a problem.
-- Never invent experience, employers, numbers or qualifications. If a number would make a bullet stronger but isn't in the CV, use a placeholder like [X%] and say the candidate should fill it in.
-- Check in particular: whether the opening lines say who the person is and what they offer; duties written as responsibilities instead of results; content repeated in more than one place; length (about 2 pages for experienced people, 1 for early career); any role without dates, and unexplained gaps; vague filler phrases; spelling and grammar; personal details that aren't needed (full home address, date of birth, photo).
+${REVIEW_RULES}
+- Problems to look for (mention only the ones that are there): the opening lines don't say who the person is and what they offer; duties written as responsibilities instead of results; content repeated in more than one place; length (about 2 pages for experienced people, 1 for early career); any role without dates, and unexplained gaps; vague filler phrases; spelling and grammar; personal details that aren't needed (full home address, date of birth, photo).
 
 RESPONSE FORMAT (Markdown):
 
@@ -161,12 +173,7 @@ RESPONSE FORMAT (Markdown):
 Rewrite the 3–5 weakest bullets as results, using strong action verbs and only facts from the CV. Do not add outcomes, praise or adjectives the CV doesn't support (e.g. "high-performing", "improving efficiency"). Where the result is missing, leave a placeholder like [what changed, e.g. cut costs by X%] for the candidate to fill in.
 
 ### 🎯 Roles This CV Fits Best
-2–4 job titles it is strongest for, each with one sentence on what to emphasise when applying.
-
-### ✅ ATS Score
-Give ONE score out of 100 for general ATS-friendliness: clear standard section headings, simple layout, readable dates, consistent formatting. No job was given, so do not score keyword match.
-Then output this exact final line at the very end of your response:
-ATS_SCORE: <number from 0 to 100>`;
+2–4 job titles it is strongest for, each with one sentence on what to emphasise when applying.`;
 }
 
 function buildFinalTask(
@@ -223,10 +230,12 @@ DOCUMENT (use as source context):
 ${clippedDoc}
 
 IMPORTANT:
+- ${todayLine()}
 - Use the document as the main source of truth.
 - Tailor your advice to the TARGET ROLE.
 - Use previous chat context only if it genuinely helps.
 - Be specific and practical.
+${REVIEW_RULES}
 
 RESPONSE FORMAT (Markdown):
 
@@ -244,15 +253,11 @@ Rewrite the most important bullet points using:
 - strong action verbs
 - measurable results
 - clearer technical language
-- ATS-friendly keywords for the TARGET ROLE
+- ATS-friendly keywords for the TARGET ROLE, only where they're true for this candidate
+Use only facts from the CV; where a result is missing, leave a placeholder like [X%].
 
 ### 📈 Next Career Moves
-Give 3–6 clear steps the candidate should take next to improve their career trajectory.
-
-### ✅ ATS Score
-Give ONE score out of 100 for ATS-friendliness + keyword match for the TARGET ROLE.
-Then output this exact final line at the very end of your response:
-ATS_SCORE: <number from 0 to 100>`;
+Give 3–6 clear steps the candidate should take next to improve their career trajectory.`;
   }
 
   return `USER REQUEST:
@@ -267,6 +272,7 @@ DOCUMENT / CV CONTEXT:
 ${clippedDoc}
 
 IMPORTANT:
+- ${todayLine()}
 - First answer the USER REQUEST directly.
 - Use the document as supporting context.
 - Use previous chat context only where relevant.

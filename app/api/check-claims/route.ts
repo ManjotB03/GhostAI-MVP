@@ -51,8 +51,10 @@ function numbersIn(text: string): Set<string> {
   return out;
 }
 
-function unsupportedNumbers(original: string, rewritten: string) {
+function unsupportedNumbers(original: string, rewrittenRaw: string) {
   const known = numbersIn(original);
+  // List numbering ("1.", "2)", "### 3.") is formatting, not a claim.
+  const rewritten = rewrittenRaw.replace(/^(\s*(?:#{1,6}\s*)?(?:[-*]\s*)?)\d{1,2}[.)](?=\s)/gm, "$1");
   const found: { claim: string; where: string }[] = [];
   const seen = new Set<string>();
   for (const m of rewritten.matchAll(/\d[\d,]*(?:\.\d+)?%?/g)) {
