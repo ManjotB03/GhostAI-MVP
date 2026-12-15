@@ -150,8 +150,8 @@ export default function ATSCheckerPage() {
         <p className="mt-4 flex items-start gap-2 text-xs text-slate-400 leading-relaxed">
           <span aria-hidden className="text-sky-400">🔒</span>
           <span>
-            Your CV and the job description are sent to our AI provider (OpenAI) to work out your score,
-            then discarded. We don&apos;t save them, and uploaded files aren&apos;t stored.{" "}
+            GhostAI calculates your score itself. Your CV and the job description are also sent to our AI
+            provider (OpenAI) to write the 3 improvements, then discarded. We don&apos;t save them, and uploaded files aren&apos;t stored.{" "}
             <a href="/privacy" className="text-sky-400 hover:text-sky-300 underline-offset-2 hover:underline">
               Privacy policy
             </a>
@@ -202,12 +202,55 @@ export default function ATSCheckerPage() {
               </div>
             </div>
 
+            {/* How the score was worked out */}
+            {Array.isArray(results.checks) && (
+              <div className="-mt-4 mb-10 mx-auto max-w-2xl">
+                <p className="text-center text-sm text-slate-400">
+                  {results.keywordPercent !== null && results.keywordPercent !== undefined ? (
+                    <>
+                      Keyword match <span className="text-slate-200 font-semibold">{results.keywordPercent}%</span> (60%
+                      of the score) + CV format <span className="text-slate-200 font-semibold">{results.formatScore}/100</span>{" "}
+                      (40%). The same CV and job ad always get the same score.
+                    </>
+                  ) : (
+                    <>
+                      The job description was too short to match keywords, so this is your CV format score only. Paste the
+                      full job ad for a match score.
+                    </>
+                  )}
+                </p>
+                <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                  {results.checks.map((c: { id: string; label: string; points: number; max: number; tip: string }) => {
+                    const full = c.points === c.max;
+                    return (
+                      <li key={c.id} className="flex items-start gap-2">
+                        <span
+                          aria-hidden
+                          className={full ? "text-emerald-400" : c.points > 0 ? "text-amber-400" : "text-red-400"}
+                        >
+                          {full ? "✓" : c.points > 0 ? "◐" : "✗"}
+                        </span>
+                        <span>
+                          <span className="text-slate-200">{c.label}</span>
+                          <span className="text-slate-500"> · {c.points}/{c.max}</span>
+                          {!full && <span className="block text-xs text-slate-400">{c.tip}</span>}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Missing */}
               <div>
                 <h3 className="text-2xl font-bold mb-4 text-red-400">
                   Missing Keywords
                 </h3>
+                <p className="-mt-2 mb-3 text-xs text-slate-400">
+                  Words the job ad uses that your CV doesn&apos;t. Only add them if they&apos;re true for you.
+                </p>
 
                 <div className="flex flex-wrap gap-2">
                   {results.missingKeywords?.length ? (
