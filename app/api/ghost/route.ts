@@ -40,6 +40,7 @@ Return in Markdown with headings and bullet points when appropriate.`;
 
 function isCvReviewRequest(userTask: string) {
   const t = userTask.toLowerCase();
+  if (/\bats\b/.test(t)) return true;
 
   const keywords = [
     "review my cv",
@@ -50,8 +51,6 @@ function isCvReviewRequest(userTask: string) {
     "improve my resume",
     "rewrite my cv",
     "rewrite my resume",
-    "ats",
-    "ats score",
     "cv bullet",
     "resume bullet",
     "profile summary",
@@ -290,14 +289,28 @@ If useful, structure your answer with headings such as:
 Only use headings when they help clarity.`;
 }
 
-async function runAI(task: string, mode: Mode) {
+// "Fix it" / "Fix all" on /ghost: correct only the flagged parts of the text the user already has.
+// Kept separate from buildFinalTask so the request isn't mistaken for a new CV review.
+function fixTask(userTask: string, docText: string) {
+  return `${userTask}
+
+ORIGINAL CV (the only source of truth):
+${docText.slice(0, 12000)}
+
+RULES:
+- Return the corrected text only: no introduction, no notes, no explanation of what you changed.
+- Fix every listed problem. Keep every other line exactly as it was, with the same headings, order and formatting.
+- Only use facts, employers, skills, dates and numbers that are in the ORIGINAL CV. If a claim can't be supported, soften it to what the CV does say, use a placeholder like [X%], or remove it.`;
+}
+
+async function runAI(task: string, mode: Mode, temperature = 0.6) {
   const completion = await openai.chat.completions.create({
     model: process.env.OPENAI_MODEL || "gpt-4o-mini",
     messages: [
       { role: "system", content: systemPrompt(mode) },
       { role: "user", content: task },
     ],
-    temperature: 0.6,
+    temperature,
   });
 
   const text = completion.choices?.[0]?.message?.content?.trim() || "";
@@ -320,6 +333,7 @@ export async function POST(req: Request) {
     const mode = (String(body?.mode || "career") as Mode) || "career";
     const docText = String(body?.docText || "").trim();
     const targetRole = String(body?.targetRole || "");
+    const isFix = body?.fix === true && !!docText;
 
     if (!userTask && !docText) {
       return NextResponse.json({ error: "Missing prompt" }, { status: 400 });
@@ -352,13 +366,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const memoryText = wantsMemory(userTask)
+    const memoryText = !isFix && wantsMemory(userTask)
       ? await getRecentChatMemory(email)
       : "";
 
     if (isOwner || tier === "ultimate") {
-      const finalTask = buildFinalTask(userTask, docText, targetRole, memoryText);
-      const result = await runAI(finalTask, mode);
+      const finalTask = isFix ? fixTask(userTask, docText) : buildFinalTask(userTask, docText, targetRole, memoryText);
+      const result = await runAI(finalTask, mode, isFix ? 0.2 : 0.6);
       return NextResponse.json({ result, tier: isOwner ? "owner" : tier, unlimited: true });
     }
 
@@ -411,8 +425,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const finalTask = buildFinalTask(userTask, docText, targetRole, memoryText);
-    const result = await runAI(finalTask, mode);
+    const finalTask = isFix ? fixTask(userTask, docText) : buildFinalTask(userTask, docText, targetRole, memoryText);
+    const result = await runAI(finalTask, mode, isFix ? 0.2 : 0.6);
 
     return NextResponse.json({
       result,

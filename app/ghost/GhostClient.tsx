@@ -205,7 +205,7 @@ export default function GhostClient({
       const res = await fetch("/api/ghost", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task, mode: "career", targetRole: effectiveTargetRole, docText: docText.slice(0, 12000) }),
+        body: JSON.stringify({ task, mode: "career", targetRole: effectiveTargetRole, docText: docText.slice(0, 12000), fix: true }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.result) {
@@ -215,7 +215,8 @@ export default function GhostClient({
       const fixed = String(data.result).trim();
       setResponse(fixed);
       setApplicationSaved(false);
-      runClaimsCheck(fixed);
+      const toCheck = claimsCheckText(fixed);
+      if (toCheck) runClaimsCheck(toCheck);
     } catch {
       alert("Couldn't fix that right now. Please try again.");
     } finally {
