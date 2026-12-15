@@ -10,6 +10,7 @@ import remarkGfm from "remark-gfm";
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { DOC_TEMPLATES, downloadPdf, downloadWord, type DocTemplate } from "@/lib/exportDoc";
+import { GENERAL_ROLE, OTHER_ROLES, TECH_ROLES, isGeneralRole } from "@/lib/roles";
 
 type Mode = "career" | "interview_mock";
 
@@ -27,7 +28,7 @@ type Chat = {
 };
 
 const STARTER_PROMPTS = [
-  "Review my CV for a graduate role",
+  "Review my CV and tell me what to fix first",
   "Write a cover letter for this job using my CV",
   "Help me answer: “Tell me about yourself”",
   "How can I switch into tech?",
@@ -85,7 +86,7 @@ function dbToChat(row: any): Chat {
     title: row.title,
     createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
     mode: (row.mode as Mode) || "career",
-    targetRole: row.target_role || "Data Engineer",
+    targetRole: row.target_role || GENERAL_ROLE,
     customRole: row.custom_role || "",
     task: row.task || "",
     response: row.response || "",
@@ -127,9 +128,10 @@ export default function GhostClient({
   const { data: session } = useSession();
 
   const [mode, setMode] = useState<Mode>("career");
-  const [targetRole, setTargetRole] = useState("Data Engineer");
+  const [targetRole, setTargetRole] = useState(GENERAL_ROLE);
   const [customRole, setCustomRole] = useState("");
   const effectiveTargetRole = (customRole.trim() || targetRole).trim();
+  const generalReview = isGeneralRole(effectiveTargetRole);
 
   const [task, setTask] = useState(initialPrompt);
   const [response, setResponse] = useState("");
@@ -898,7 +900,7 @@ ${jd}`
 
             <GettingStarted tailored={!!response || chats.length > 0} savedNow={applicationSaved} />
 
-            <ProofLineBuilder targetRole={effectiveTargetRole} />
+            <ProofLineBuilder targetRole={generalReview ? "" : effectiveTargetRole} />
 
             <div className="w-full max-w-xl mb-4">
               <label className="text-sm text-slate-300 block mb-1">Target Role</label>
@@ -908,14 +910,23 @@ ${jd}`
                 onChange={(e) => setTargetRole(e.target.value)}
                 className="w-full bg-slate-800 border border-slate-600 text-white rounded-lg p-2"
               >
-                <option>Data Engineer</option>
-                <option>Data Analyst</option>
-                <option>Machine Learning Engineer</option>
-                <option>Software Engineer</option>
-                <option>AI Engineer</option>
-                <option>Cloud Engineer</option>
-                <option>DevOps Engineer</option>
+                <option value={GENERAL_ROLE}>{GENERAL_ROLE}</option>
+                <optgroup label="Tech roles">
+                  {TECH_ROLES.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </optgroup>
+                <optgroup label="Other roles">
+                  {OTHER_ROLES.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </optgroup>
               </select>
+              <div className="mt-1 text-xs text-slate-500">
+                {generalReview
+                  ? "General review: honest feedback on your CV as it stands, not tied to one job title. Pick a role to tailor it instead."
+                  : "Your CV and advice will be tailored to this role."}
+              </div>
 
               <div className="mt-3">
                 <label className="text-xs text-slate-400 block mb-1">
@@ -1267,7 +1278,7 @@ ${jd}`
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({
-                              roleTitle: effectiveTargetRole || null,
+                              roleTitle: generalReview ? null : effectiveTargetRole || null,
                               company: null,
                               jobDescription: docText ? docText.slice(0, 12000) : null,
                               cvVersion: response || null,
@@ -1325,7 +1336,7 @@ ${jd}`
                     </select>
                     <button
                       type="button"
-                      onClick={() => downloadWord(response, `CV${effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate)}
+                      onClick={() => downloadWord(response, `CV${!generalReview && effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate)}
                       className="px-4 py-2 rounded-lg border border-slate-600 hover:bg-slate-700 text-white text-sm transition"
                       title="Download as a Word document (opens in Word, Google Docs or Pages)"
                     >
@@ -1333,7 +1344,7 @@ ${jd}`
                     </button>
                     <button
                       type="button"
-                      onClick={() => downloadPdf(response, `CV${effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate)}
+                      onClick={() => downloadPdf(response, `CV${!generalReview && effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate)}
                       className="px-4 py-2 rounded-lg border border-slate-600 hover:bg-slate-700 text-white text-sm transition"
                       title="Save as PDF (choose 'Save as PDF' in the print window)"
                     >
@@ -1361,8 +1372,14 @@ ${jd}`
                       <div className="h-2 bg-sky-500" style={{ width: `${atsScore}%` }} />
                     </div>
                     <div className="mt-2 text-xs text-slate-400">
-                      Based on ATS-friendliness + keyword match for:{" "}
-                      <span className="text-slate-200">{effectiveTargetRole}</span>
+                      {generalReview ? (
+                        "Based on general ATS-friendliness (layout, headings, dates). No specific role chosen."
+                      ) : (
+                        <>
+                          Based on ATS-friendliness + keyword match for:{" "}
+                          <span className="text-slate-200">{effectiveTargetRole}</span>
+                        </>
+                      )}
                     </div>
                   </div>
                 )}

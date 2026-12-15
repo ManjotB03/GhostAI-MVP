@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { LIMITS, isOwnerEmail, type Tier } from "@/lib/limits";
 import { TIER_COLUMNS, effectiveTier } from "@/lib/tier";
+import { isGeneralRole } from "@/lib/roles";
 
 export const runtime = "nodejs";
 
@@ -60,6 +61,11 @@ function isCvReviewRequest(userTask: string) {
     "analyse my cv",
     "analyze my resume",
     "analyse my resume",
+    "review this document",
+    "review this cv",
+    "review this resume",
+    "feedback on my cv",
+    "feedback on my resume",
   ];
 
   return keywords.some((k) => t.includes(k));
@@ -120,6 +126,49 @@ GhostAI answered: ${response}`;
   return cleanMemoryText(chunks.join("\n\n---\n\n")).slice(0, 5000);
 }
 
+const GENERAL_ROLE_NOTE =
+  "None chosen. This is a general CV review: judge the CV on its own merits for the kind of roles it already points to. Do not tailor it to an unrelated job title or add keywords for one.";
+
+function generalReviewTask(instruction: string, clippedDoc: string, memoryText?: string) {
+  return `USER REQUEST:
+${instruction}
+
+TARGET ROLE:
+${GENERAL_ROLE_NOTE}
+
+${memoryText?.trim() ? `PREVIOUS CHAT CONTEXT:\n${memoryText}\n` : ""}
+
+CV (use as the only source of facts):
+${clippedDoc}
+
+IMPORTANT:
+- Give honest, specific feedback a good recruiter would give. Quote the CV's own lines when you point at a problem.
+- Never invent experience, employers, numbers or qualifications. If a number would make a bullet stronger but isn't in the CV, use a placeholder like [X%] and say the candidate should fill it in.
+- Check in particular: whether the opening lines say who the person is and what they offer; duties written as responsibilities instead of results; content repeated in more than one place; length (about 2 pages for experienced people, 1 for early career); any role without dates, and unexplained gaps; vague filler phrases; spelling and grammar; personal details that aren't needed (full home address, date of birth, photo).
+
+RESPONSE FORMAT (Markdown):
+
+### 🔎 First Impression
+2–3 sentences: what a recruiter takes away in a 10-second skim, and which roles this CV currently points to.
+
+### 💪 What's Working
+3–5 bullets.
+
+### 🛠️ Top Fixes (most important first)
+3–5 numbered fixes. For each: what is wrong (quote the line where possible) and exactly how to fix it.
+
+### ✏️ Rewritten Bullet Points
+Rewrite the 3–5 weakest bullets as results, using strong action verbs and only facts from the CV. Do not add outcomes, praise or adjectives the CV doesn't support (e.g. "high-performing", "improving efficiency"). Where the result is missing, leave a placeholder like [what changed, e.g. cut costs by X%] for the candidate to fill in.
+
+### 🎯 Roles This CV Fits Best
+2–4 job titles it is strongest for, each with one sentence on what to emphasise when applying.
+
+### ✅ ATS Score
+Give ONE score out of 100 for general ATS-friendliness: clear standard section headings, simple layout, readable dates, consistent formatting. No job was given, so do not score keyword match.
+Then output this exact final line at the very end of your response:
+ATS_SCORE: <number from 0 to 100>`;
+}
+
 function buildFinalTask(
   userTask: string,
   docText?: string,
@@ -127,7 +176,8 @@ function buildFinalTask(
   memoryText?: string
 ) {
   const cleanTask = (userTask || "").trim();
-  const role = (targetRole || "Data Engineer").trim();
+  const general = isGeneralRole(targetRole);
+  const role = general ? GENERAL_ROLE_NOTE : String(targetRole).trim();
   const hasDoc = !!docText?.trim();
   const hasMemory = !!memoryText?.trim();
 
@@ -159,6 +209,8 @@ IMPORTANT:
   const clippedDoc = docText!.slice(0, 12000);
 
   if (isCvReviewRequest(instruction)) {
+    if (general) return generalReviewTask(instruction, clippedDoc, memoryText);
+
     return `USER REQUEST:
 ${instruction}
 
@@ -261,7 +313,7 @@ export async function POST(req: Request) {
     const userTask = String(body?.task || "").trim();
     const mode = (String(body?.mode || "career") as Mode) || "career";
     const docText = String(body?.docText || "").trim();
-    const targetRole = String(body?.targetRole || "Data Engineer");
+    const targetRole = String(body?.targetRole || "");
 
     if (!userTask && !docText) {
       return NextResponse.json({ error: "Missing prompt" }, { status: 400 });
