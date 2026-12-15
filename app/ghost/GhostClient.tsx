@@ -11,6 +11,22 @@ import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { DOC_TEMPLATES, downloadPdf, downloadWord, type DocTemplate } from "@/lib/exportDoc";
 import { GENERAL_ROLE, OTHER_ROLES, TECH_ROLES, isGeneralRole } from "@/lib/roles";
+import { keywordMatch, scoreCv, type AtsCheck, type KeywordMatch } from "@/lib/atsScore";
+
+// The claims check should only look at text GhostAI wrote as CV content.
+// Reviews and advice contain numbered lists and quotes that aren't claims.
+function claimsCheckText(resp: string) {
+  const section = resp.match(/#{2,4}[^\n]*rewritten[^\n]*\n([\s\S]*?)(?=\n#{2,4}\s|$)/i);
+  if (section) {
+    const rewritten = section[1]
+      .split("\n")
+      .filter((l) => /rewritten\s*:/i.test(l))
+      .map((l) => l.replace(/^.*?rewritten\s*:\s*/i, ""));
+    return rewritten.length ? rewritten.join("\n") : section[1];
+  }
+  if (/#{2,4}[^\n]*(first impression|top fixes|what's working|direct answer|why this works)/i.test(resp)) return "";
+  return resp;
+}
 
 type Mode = "career" | "interview_mock";
 
@@ -137,6 +153,12 @@ export default function GhostClient({
   const [response, setResponse] = useState("");
   
   const [atsScore, setAtsScore] = useState<number | null>(null);
+  // How the score was worked out (only for scores calculated this session).
+  const [atsDetail, setAtsDetail] = useState<{
+    checks: AtsCheck[];
+    kwBefore: KeywordMatch | null;
+    kwAfter: KeywordMatch | null;
+  } | null>(null);
   // "New claims" check: facts in the AI rewrite that weren't in the original CV.
   const [claims, setClaims] = useState<{ claim: string; where: string }[] | null>(null);
   const [checkingClaims, setCheckingClaims] = useState(false);
@@ -374,6 +396,7 @@ ${jd}`
     setTask("");
     setResponse("");
     setAtsScore(null);
+    setAtsDetail(null);
     setClaims(null);
     setFile(null);
     setDocText("");
@@ -394,6 +417,7 @@ ${jd}`
     setTask(chat.task);
     setResponse(chat.response);
     setAtsScore(chat.atsScore);
+    setAtsDetail(null);
 
     setFile(null);
     setDocText("");
@@ -438,6 +462,7 @@ ${jd}`
     setDocStats(null);
     setFileWarning("");
     setAtsScore(null);
+    setAtsDetail(null);
     setClaims(null);
 
     if (!f) return;
@@ -504,6 +529,7 @@ ${jd}`
   const showLimitUpgrade = (data: any) => {
     setResponse("");
     setAtsScore(null);
+    setAtsDetail(null);
     setClaims(null);
     setUpgradeTitle("You've hit your free limit");
     setUpgradeMessage(
@@ -521,6 +547,7 @@ ${jd}`
   const showInterviewUpgrade = (data: any) => {
     setResponse("");
     setAtsScore(null);
+    setAtsDetail(null);
     setClaims(null);
     setUpgradeTitle("Interview Mock is a Pro feature");
     setUpgradeMessage(
@@ -537,6 +564,7 @@ ${jd}`
     setLoading(true);
     setResponse("");
     setAtsScore(null);
+    setAtsDetail(null);
     setClaims(null);
     setShowUpgradeBox(false);
     setLimitMeta(null);
@@ -588,14 +616,29 @@ ${jd}`
       }
 
       const resultText = String(data?.result || "").trim();
-      const { score, cleaned } = extractAtsScore(resultText);
+      // Older prompts asked the AI for a score; strip it and calculate our own instead.
+      const { cleaned } = extractAtsScore(resultText);
+
+      let score: number | null = null;
+      if (usedDoc) {
+        const calc = scoreCv(usedDoc);
+        score = calc.score;
+        // A long message is probably a pasted job ad: show keyword match before and after.
+        const jobText = task.trim();
+        const kwBefore = keywordMatch(usedDoc, jobText);
+        const kwAfter = kwBefore && !generalReview ? keywordMatch(cleaned, jobText) : null;
+        setAtsDetail({ checks: calc.checks, kwBefore, kwAfter });
+      }
 
       setAtsScore(score);
       setResponse(cleaned || "No response returned.");
 
       // Safety check: flag anything the rewrite added that isn't in the original CV.
       setClaims(null);
-      if (mode === "career") runClaimsCheck(cleaned);
+      if (mode === "career") {
+        const toCheck = claimsCheckText(cleaned);
+        if (toCheck) runClaimsCheck(toCheck);
+      }
       setApplicationSaved(false);
 
       const title = makeTitle(taskToSend, file?.name);
@@ -1375,16 +1418,46 @@ ${jd}`
                     <div className="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
                       <div className="h-2 bg-sky-500" style={{ width: `${atsScore}%` }} />
                     </div>
-                    <div className="mt-2 text-xs text-slate-400">
-                      {generalReview ? (
-                        "Based on general ATS-friendliness (layout, headings, dates). No specific role chosen."
-                      ) : (
-                        <>
-                          Based on ATS-friendliness + keyword match for:{" "}
-                          <span className="text-slate-200">{effectiveTargetRole}</span>
-                        </>
-                      )}
-                    </div>
+                    {atsDetail ? (
+                      <>
+                        <div className="mt-2 text-xs text-slate-400">
+                          Calculated from your uploaded CV, from checks screening software relies on. The same CV always gets the same score.
+                        </div>
+                        <ul className="mt-3 space-y-1.5 text-xs">
+                          {atsDetail.checks.map((c) => {
+                            const full = c.points === c.max;
+                            return (
+                              <li key={c.id} className="flex items-start gap-2">
+                                <span className={full ? "text-emerald-400" : c.points > 0 ? "text-amber-400" : "text-red-400"} aria-hidden>
+                                  {full ? "✓" : c.points > 0 ? "◐" : "✗"}
+                                </span>
+                                <span className="flex-1">
+                                  <span className="text-slate-200">{c.label}</span>
+                                  <span className="text-slate-500"> · {c.points}/{c.max}</span>
+                                  {!full && <span className="block text-slate-400">{c.tip}</span>}
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        {atsDetail.kwBefore && (
+                          <div className="mt-3 border-t border-slate-700 pt-3 text-xs">
+                            <div className="text-slate-200 font-semibold">
+                              Keyword match with this job ad: {atsDetail.kwBefore.percent}%
+                              {atsDetail.kwAfter && ` → ${atsDetail.kwAfter.percent}% after tailoring`}
+                            </div>
+                            {(atsDetail.kwAfter || atsDetail.kwBefore).missing.length > 0 && (
+                              <div className="mt-1 text-slate-400">
+                                Still missing: {(atsDetail.kwAfter || atsDetail.kwBefore).missing.slice(0, 12).join(", ")}.
+                                Only add these if they're true for you.
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div className="mt-2 text-xs text-slate-400">Score saved with this chat.</div>
+                    )}
                   </div>
                 )}
 
