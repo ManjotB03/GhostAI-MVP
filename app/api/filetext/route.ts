@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { extractText, getDocumentProxy } from "unpdf";
+import { getDocumentProxy } from "unpdf";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,10 +12,47 @@ function cleanText(input: string) {
     .trim();
 }
 
+// Bullet glyphs from Word/Symbol fonts come through as private-use characters.
+const PDF_BULLETS = /^[▪●◦‣⁃·]\s*/;
+
+// Rebuild the PDF's lines from each text item's position. unpdf's extractText joins
+// everything with spaces, which lost headings, bullets and line structure: the ATS
+// score then saw no section headings and almost no bullets or numbers.
 async function extractPdfText(buffer: Buffer): Promise<string> {
   const pdf = await getDocumentProxy(new Uint8Array(buffer));
-  const { text } = await extractText(pdf, { mergePages: true });
-  return cleanText(text || "");
+  const pages: string[] = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    let out = "";
+    let lastY: number | null = null;
+    let lastXEnd: number | null = null;
+    for (const item of content.items as any[]) {
+      if (typeof item.str !== "string") continue;
+      const x = Array.isArray(item.transform) ? item.transform[4] : null;
+      const y = Array.isArray(item.transform) ? item.transform[5] : null;
+      const newLine = lastY !== null && y !== null && Math.abs(y - lastY) > 2;
+      if (newLine && !out.endsWith("\n")) out += "\n";
+      if (item.str) {
+        // Same line: add a space only where there's a visible gap and no space already.
+        if (!newLine && out && !/\s$/.test(out) && !/^\s/.test(item.str) && x !== null && lastXEnd !== null && x - lastXEnd > 1) out += " ";
+        out += item.str;
+        if (x !== null && typeof item.width === "number") lastXEnd = x + item.width;
+      }
+      if (item.hasEOL) {
+        out += "\n";
+        lastXEnd = null;
+      }
+      if (y !== null) lastY = y;
+    }
+    pages.push(out);
+  }
+  const text = pages
+    .join("\n\n")
+    .split("\n")
+    .map((l) => l.replace(PDF_BULLETS, "• ").trimEnd())
+    .join("\n");
+  return cleanText(text);
 }
 
 export async function POST(req: Request) {

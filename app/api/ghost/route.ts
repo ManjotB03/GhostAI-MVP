@@ -134,7 +134,17 @@ function todayLine() {
 // Rules shared by every CV review.
 const REVIEW_RULES = `- Never invent experience, employers, dates, numbers or qualifications, and never suggest a specific replacement date or figure. If something looks wrong or is missing, ask the candidate to check it or fill it in, using a placeholder like [X%] or [start date].
 - Only point out problems that are actually in this CV. If a check passes (for example, there is no home address or photo), don't mention it.
+- In rewritten bullets, never add a result or outcome the CV doesn't state (no "resulting in increased visibility", "leading to higher engagement", "improving efficiency"). Keep the CV's own results; where a result is missing, end with a placeholder like "[result, e.g. X% more views]" for the candidate to fill in or delete.
+- Never upgrade a skill level or seniority (if the CV says "Basic", don't call it "advanced"; "trained two editors" is not "led a team" unless the CV says so).
+- If the same fact appears with different numbers in different places, point it out so the candidate can correct it.
 - Do not give an ATS score or percentage; GhostAI calculates that separately.`;
+
+// Rewritten bullets are shown next to the original, so the AI rephrases a real line instead
+// of inventing outcomes. The claims check on /ghost reads only the "Rewritten:" lines.
+const BULLET_FORMAT = `For each one, show the original line and your rewrite:
+- **Original:** (the CV's own bullet, copied)
+  **Rewritten:** (the same facts, stronger wording)
+The rewrite may only use facts from that original line or elsewhere in the CV. Never add an outcome or benefit the CV doesn't state ("enhancing visibility", "improving efficiency", "ensuring alignment with goals", "increasing engagement"). If a result is missing, end with a placeholder like [result, e.g. X% more views] for the candidate to fill in or delete.`;
 
 const GENERAL_ROLE_NOTE =
   "None chosen. This is a general CV review: judge the CV on its own merits for the kind of roles it already points to. Do not tailor it to an unrelated job title or add keywords for one.";
@@ -169,7 +179,8 @@ RESPONSE FORMAT (Markdown):
 3–5 numbered fixes. For each: what is wrong (quote the line where possible) and exactly how to fix it.
 
 ### ✏️ Rewritten Bullet Points
-Rewrite the 3–5 weakest bullets as results, using strong action verbs and only facts from the CV. Do not add outcomes, praise or adjectives the CV doesn't support (e.g. "high-performing", "improving efficiency"). Where the result is missing, leave a placeholder like [what changed, e.g. cut costs by X%] for the candidate to fill in.
+Rewrite the 3–5 weakest bullets with strong action verbs. Do not add praise or adjectives the CV doesn't support (e.g. "high-performing").
+${BULLET_FORMAT}
 
 ### 🎯 Roles This CV Fits Best
 2–4 job titles it is strongest for, each with one sentence on what to emphasise when applying.`;
@@ -248,12 +259,8 @@ Highlight the strongest technical and professional skills.
 Explain what should change to make the CV stronger and more competitive.
 
 ### ✏️ Rewritten CV Bullet Points
-Rewrite the most important bullet points using:
-- strong action verbs
-- measurable results
-- clearer technical language
-- ATS-friendly keywords for the TARGET ROLE, only where they're true for this candidate
-Use only facts from the CV; where a result is missing, leave a placeholder like [X%].
+Rewrite the 4–6 most important bullet points with strong action verbs, clearer language, and keywords for the TARGET ROLE only where they're true for this candidate.
+${BULLET_FORMAT}
 
 ### 📈 Next Career Moves
 Give 3–6 clear steps the candidate should take next to improve their career trajectory.`;
