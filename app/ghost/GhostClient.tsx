@@ -274,7 +274,7 @@ export default function GhostClient({
 
   // Opt-in CV saved to the account (any device). Only stored if the user asks.
   const [accountCv, setAccountCv] = useState<{ text: string; name: string } | null>(null);
-  const [docTemplate, setDocTemplate] = useState<DocTemplate>("classic");
+  const [docTemplate, setDocTemplate] = useState<DocTemplate>("modern");
   useEffect(() => {
     try {
       const t = localStorage.getItem("ghostai_doc_template");
@@ -1412,7 +1412,7 @@ ${jd}`
                     </select>
                     <button
                       type="button"
-                      onClick={() => downloadWord(response, `CV${!generalReview && effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate)}
+                      onClick={() => downloadWord(response, `CV${!generalReview && effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate, docText)}
                       className="px-4 py-2 rounded-lg border border-slate-600 hover:bg-slate-700 text-white text-sm transition"
                       title="Download as a Word document (opens in Word, Google Docs or Pages)"
                     >
@@ -1420,7 +1420,7 @@ ${jd}`
                     </button>
                     <button
                       type="button"
-                      onClick={() => downloadPdf(response, `CV${!generalReview && effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate)}
+                      onClick={() => downloadPdf(response, `CV${!generalReview && effectiveTargetRole ? ` - ${effectiveTargetRole}` : ""}`, docTemplate, docText)}
                       className="px-4 py-2 rounded-lg border border-slate-600 hover:bg-slate-700 text-white text-sm transition"
                       title="Save as PDF (choose 'Save as PDF' in the print window)"
                     >
