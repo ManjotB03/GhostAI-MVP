@@ -4,11 +4,11 @@ import SimplePageShell from "../components/SimplePageShell";
 export const metadata = {
   title: "For coaches & organisations – GhostAI",
   description:
-    "Give your clients, learners or leavers an honest job-search tool: tailored CVs with nothing invented, every application tracked, and follow-up reminders.",
+    "Partner with GhostAI: your clients get 10% off an honest job-search tool (tailored CVs with nothing invented, every application tracked) and you earn 20% of every sale.",
 };
 
 const EMAIL = "ghostaicorp@gmail.com";
-const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("GhostAI for my clients")}`;
+const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("GhostAI partner code")}`;
 
 const CLIENT_GETS = [
   "Their CV tailored to each job description, with a match score and the keywords they're missing",
@@ -41,6 +41,24 @@ const WHO = [
   },
 ];
 
+const OFFER = [
+  {
+    big: "10% off",
+    title: "For your clients",
+    body: "Your own code takes 10% off the Job Hunt Pass (£19) and the CV Rewrite (£49).",
+  },
+  {
+    big: "20%",
+    title: "For you",
+    body: "You earn 20% of what your clients pay with your code, with a summary of every sale made with it.",
+  },
+  {
+    big: "Free",
+    title: "To try first",
+    body: "Full access for you, so you can test it on a real CV and job ad before recommending it.",
+  },
+];
+
 const STEPS = [
   {
     n: "1",
@@ -49,13 +67,13 @@ const STEPS = [
   },
   {
     n: "2",
-    title: "Get a code for your group",
-    body: "If it's useful, I'll create a code for your clients or learners that unlocks the Job Hunt Pass.",
+    title: "Get your own code",
+    body: "If it's useful, I'll create a code in your name. Share it with clients, learners or your audience.",
   },
   {
     n: "3",
-    title: "Tell me what's missing",
-    body: "Your feedback shapes what gets built next. You'll be talking to the founder, not a sales team.",
+    title: "Earn on every sale",
+    body: "Your clients save 10% and you earn 20% of what they pay. Your feedback also shapes what gets built next.",
   },
 ];
 
@@ -72,14 +90,14 @@ export default function PartnersPage() {
         <p className="text-lg text-slate-300 leading-relaxed mb-8 max-w-3xl">
           GhostAI is a job-search tool for people applying to lots of roles. It tailors their CV to
           each job without inventing anything, tracks every application, and reminds them to follow up.
-          I work directly with coaches and organisations who want to offer it to their clients.
+          Partners get their own code: their clients save 10%, and they earn 20% of every sale.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 mb-14">
           <a
             href={MAILTO}
             className="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-center transition"
           >
-            Email me about your clients
+            Get your partner code
           </a>
           <Link
             href="/ats-cv-checker"
@@ -87,6 +105,22 @@ export default function PartnersPage() {
           >
             Try the free ATS check (no signup)
           </Link>
+        </div>
+
+        <div id="offer" className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-7 mb-12 scroll-mt-20">
+          <h2 className="text-xl font-bold mb-1">The partner offer</h2>
+          <p className="text-sm text-slate-400 mb-5">
+            For career coaches, CV writers, organisations and creators with a job-seeking audience.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {OFFER.map((o) => (
+              <div key={o.title} className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+                <p className="text-3xl font-extrabold text-sky-300 mb-1">{o.big}</p>
+                <h3 className="font-semibold mb-2">{o.title}</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">{o.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-7 mb-12">
@@ -187,9 +221,9 @@ export default function PartnersPage() {
         </div>
 
         <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-7 text-center">
-          <h2 className="text-2xl font-bold mb-2">Want to try it with your clients?</h2>
+          <h2 className="text-2xl font-bold mb-2">Want your own partner code?</h2>
           <p className="text-slate-300 mb-5">
-            Email me with a line about who you support. I aim to reply within 2 working days.
+            Email me with a line about who you support, and I&apos;ll set you up to try it first. I aim to reply within 2 working days.
           </p>
           <a
             href={MAILTO}
