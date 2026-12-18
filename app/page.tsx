@@ -14,6 +14,7 @@ const NAV_LINKS: { href: string; label: string; anchor?: boolean }[] = [
   { href: "#tracker", label: "Tracker", anchor: true },
   { href: "/ats-cv-checker", label: "Free ATS check" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/partners", label: "Partners" },
   { href: "#faq", label: "FAQ", anchor: true },
 ];
 
@@ -197,7 +198,7 @@ export default function HomePage() {
               <span className="text-lg font-bold tracking-tight">GhostAI</span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-sm text-slate-300">
+            <nav aria-label="Primary" className="hidden md:flex items-center gap-4 lg:gap-7 text-sm text-slate-300 whitespace-nowrap">
               {NAV_LINKS.map((l) =>
                 l.anchor ? (
                   <a key={l.href} href={l.href} className="hover:text-white transition">
@@ -742,7 +743,7 @@ export default function HomePage() {
               <p className="text-sm font-semibold mb-3">Company</p>
               <ul className="space-y-2 text-sm text-slate-400">
                 <li><Link href="/about" className="hover:text-slate-200 transition">About</Link></li>
-                <li><Link href="/partners" className="hover:text-slate-200 transition">For coaches &amp; organisations</Link></li>
+                <li><Link href="/partners" className="hover:text-slate-200 transition">Partners: earn 20%</Link></li>
                 <li><Link href="/contact" className="hover:text-slate-200 transition">Contact</Link></li>
               </ul>
             </div>
