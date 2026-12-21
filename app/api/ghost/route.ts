@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import OpenAI from "openai";
+import { CHAT_MODEL } from "@/lib/aiModels";
 import { authOptions } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { LIMITS, isOwnerEmail, type Tier } from "@/lib/limits";
@@ -312,7 +313,7 @@ RULES:
 
 async function runAI(task: string, mode: Mode, temperature = 0.6) {
   const completion = await openai.chat.completions.create({
-    model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+    model: CHAT_MODEL,
     messages: [
       { role: "system", content: systemPrompt(mode) },
       { role: "user", content: task },

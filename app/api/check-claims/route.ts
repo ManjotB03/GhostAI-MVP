@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import OpenAI from "openai";
+import { ATS_MODEL } from "@/lib/aiModels";
 import { authOptions } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -87,7 +88,7 @@ export async function POST(req: Request) {
 
   try {
     const completion = await client.chat.completions.create({
-      model: process.env.OPENAI_ATS_MODEL || "gpt-4.1-mini",
+      model: ATS_MODEL,
       temperature: 0,
       response_format: { type: "json_object" },
       messages: [
