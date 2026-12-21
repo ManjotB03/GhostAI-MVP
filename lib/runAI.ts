@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
+import { CHAT_MODEL } from "@/lib/aiModels";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY!,
@@ -7,7 +8,7 @@ const openai = new OpenAI({
 
 export async function runAI(task: string, category: string) {
   const completion = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: CHAT_MODEL,
     messages: [
       {
         role: "system",
