@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import OpenAI from "openai";
 import { CHAT_MODEL } from "@/lib/aiModels";
+import { spellingRule } from "@/lib/aiStyle";
 import { authOptions } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { LIMITS, isOwnerEmail, type Tier } from "@/lib/limits";
@@ -311,12 +312,12 @@ RULES:
 - Only use facts, employers, skills, dates and numbers that are in the ORIGINAL CV. If a claim can't be supported, soften it to what the CV does say, use a placeholder like [X%], or remove it.`;
 }
 
-async function runAI(task: string, mode: Mode, temperature = 0.6) {
+async function runAI(task: string, mode: Mode, temperature: number, spelling: string) {
   const completion = await openai.chat.completions.create({
     model: CHAT_MODEL,
     messages: [
       { role: "system", content: systemPrompt(mode) },
-      { role: "user", content: task },
+      { role: "user", content: `${task}\n\n${spelling}` },
     ],
     temperature,
   });
@@ -380,7 +381,7 @@ export async function POST(req: Request) {
 
     if (isOwner || tier === "ultimate") {
       const finalTask = isFix ? fixTask(userTask, docText) : buildFinalTask(userTask, docText, targetRole, memoryText);
-      const result = await runAI(finalTask, mode, isFix ? 0.2 : 0.6);
+      const result = await runAI(finalTask, mode, isFix ? 0.2 : 0.6, spellingRule(docText, userTask));
       return NextResponse.json({ result, tier: isOwner ? "owner" : tier, unlimited: true });
     }
 
@@ -434,7 +435,7 @@ export async function POST(req: Request) {
     }
 
     const finalTask = isFix ? fixTask(userTask, docText) : buildFinalTask(userTask, docText, targetRole, memoryText);
-    const result = await runAI(finalTask, mode, isFix ? 0.2 : 0.6);
+    const result = await runAI(finalTask, mode, isFix ? 0.2 : 0.6, spellingRule(docText, userTask));
 
     return NextResponse.json({
       result,

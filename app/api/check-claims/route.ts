@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import OpenAI from "openai";
 import { ATS_MODEL } from "@/lib/aiModels";
+import { spellingRule } from "@/lib/aiStyle";
 import { authOptions } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -28,7 +29,7 @@ List every claim in the REWRITTEN text that is NOT supported by the ORIGINAL. Ch
    achievement, or an outcome stated more strongly than the original ("improved" -> "transformed").
 
 Rewording, tightening or re-ordering something that IS in the original, at the same strength, is
-fine and must not be listed.
+fine and must not be listed. So are spelling changes between US and UK English (e.g. "organized" -> "organised").
 Respond as JSON:
 {"newClaims":[{"claim":"<short description, e.g. 'Says you led the project; original says you contributed'>","where":"<the rewritten phrase, max 15 words>"}]}
 Return {"newClaims":[]} if there are none. Maximum 10 items.`;
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
       temperature: 0,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: `${SYSTEM}\n${spellingRule(original)}` },
         { role: "user", content: `ORIGINAL CV:\n${original}\n\nREWRITTEN:\n${rewritten}` },
       ],
     });
