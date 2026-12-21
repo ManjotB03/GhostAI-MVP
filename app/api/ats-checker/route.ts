@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { ATS_MODEL } from "@/lib/aiModels";
+import { spellingRule } from "@/lib/aiStyle";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { isOwnerEmail } from "@/lib/limits";
@@ -144,7 +145,7 @@ export async function POST(request: Request) {
             role: "system",
             content:
               'You are an ATS and CV expert. Return ONLY valid JSON: { "improvements": string[] } with exactly 3 concise, specific improvements that would make this CV a better match for this job. ' +
-              "Only point out problems that are actually in the CV. Never suggest adding experience, skills, dates or numbers the person doesn't have; say \"if you have it\" where relevant. Do not give a score.",
+              "Only point out problems that are actually in the CV. Never suggest adding experience, skills, dates or numbers the person doesn't have; say \"if you have it\" where relevant. Do not give a score. " + spellingRule(cv, jobDescription),
           },
           {
             role: "user",
