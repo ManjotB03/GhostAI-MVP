@@ -725,6 +725,20 @@ export default function HomePage() {
                   </svg>
                 </a>
               </div>
+              <a
+                href="https://programmerneeds.com/tools/ghostai?utm_source=maker-site&utm_medium=badge&utm_campaign=ghostai"
+                target="_blank"
+                rel="noopener"
+                className="inline-block mt-4"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://programmerneeds.com/api/badge/ghostai?v=10"
+                  alt="Find GhostAI on ProgrammerNeeds"
+                  width={220}
+                  height={54}
+                />
+              </a>
             </div>
 
             <div>
