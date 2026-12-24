@@ -745,6 +745,12 @@ export default function HomePage() {
                   <img src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="150" height="54" />
                 </a>
               </div>
+              <div className="mt-3">
+                <a href="https://fazier.com" target="_blank" rel="noopener">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&theme=dark" width={180} alt="Fazier badge" />
+                </a>
+              </div>
             </div>
 
             <div>
