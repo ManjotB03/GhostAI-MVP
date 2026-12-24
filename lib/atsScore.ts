@@ -167,6 +167,7 @@ const STOP = new Set(
     "skills skill knowledge understanding key will help support provide make take including such other ideal successful person people " +
     "first one two three level levels high highly us our we're you'll you're it's they're " +
     "proven plus growing membership qualification qualifications member members preferred bonus " +
+    "nice nice-to-have nice-to-haves must-have must-haves " +
     // generic verbs that say nothing about fit
     "manage manages managing managed lead leads leading led produce produces producing deliver delivers delivering delivered " +
     "coordinate coordinates coordinating own owns owning drive drives driving develop develops developing ensure ensures ensuring " +
@@ -208,18 +209,24 @@ export function keywordMatch(cvText: string, jobText: string, max = 25): Keyword
   const job = String(jobText || "");
   if (words(job).length < 60) return null; // not a job ad
 
-  // Two-word phrases that repeat ("supply chain", "demand planning", "six sigma") count as one keyword.
+  // Phrases of 2-4 words that repeat ("supply chain", "core web vitals") count as one keyword.
   const phraseCounts = new Map<string, number>();
   for (const sentence of job.toLowerCase().split(/[\n.,;:()!?]+/)) {
     const ws = sentence.match(/[a-z0-9][a-z0-9+#&/-]*/g) || [];
-    for (let i = 0; i + 1 < ws.length; i++) {
-      const [a, b] = [ws[i], ws[i + 1]];
-      if (a.length >= 3 && b.length >= 3 && !STOP.has(a) && !STOP.has(b)) {
-        phraseCounts.set(`${a} ${b}`, (phraseCounts.get(`${a} ${b}`) || 0) + 1);
+    for (let i = 0; i < ws.length; i++) {
+      for (let j = i; j < ws.length && j < i + 4; j++) {
+        if (ws[j].length < 3 || STOP.has(ws[j])) break;
+        if (j === i) continue;
+        const p = ws.slice(i, j + 1).join(" ");
+        phraseCounts.set(p, (phraseCounts.get(p) || 0) + 1);
       }
     }
   }
-  const phrases = [...phraseCounts.entries()].filter(([, n]) => n >= 2);
+  const repeated = [...phraseCounts.entries()].filter(([, n]) => n >= 2);
+  // Drop "core web" and "web vitals" when they only ever appear inside "core web vitals".
+  const phrases = repeated.filter(
+    ([p, n]) => !repeated.some(([q, m]) => q.length > p.length && m === n && ` ${q} `.includes(` ${p} `))
+  );
   const inPhrase = new Set(phrases.flatMap(([p]) => p.split(" ")));
 
   const counts = new Map<string, number>();
