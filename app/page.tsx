@@ -739,6 +739,12 @@ export default function HomePage() {
                   height={54}
                 />
               </a>
+              <div className="mt-3">
+                <a href="https://saascity.io" target="_blank" rel="noopener">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="150" height="54" />
+                </a>
+              </div>
             </div>
 
             <div>
