@@ -3,6 +3,7 @@
 import React, { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { CookieChoiceButton } from "@/app/components/CookieChoice";
 
 interface ModernLayoutProps {
   children: ReactNode;
@@ -47,6 +48,7 @@ export default function ModernLayout({ children }: ModernLayoutProps) {
       <footer className="relative z-10 border-t border-slate-800 py-5 px-6 text-center text-sm text-slate-500">
         © {new Date().getFullYear()} GhostAI ·{" "}
         <Link href="/privacy" className="hover:text-slate-300">Privacy</Link> ·{" "}
+        <CookieChoiceButton /> ·{" "}
         <Link href="/terms" className="hover:text-slate-300">Terms</Link> ·{" "}
         <Link href="/refunds" className="hover:text-slate-300">Refunds</Link>
       </footer>

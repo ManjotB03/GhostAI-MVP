@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { HOME_FAQS } from "@/lib/homeFaqs";
+import { CookieChoiceButton } from "@/app/components/CookieChoice";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -778,6 +779,7 @@ export default function HomePage() {
               <p className="text-sm font-semibold mb-3">Legal</p>
               <ul className="space-y-2 text-sm text-slate-400">
                 <li><Link href="/privacy" className="hover:text-slate-200 transition">Privacy Policy</Link></li>
+                <li><CookieChoiceButton className="hover:text-slate-200 transition" /></li>
                 <li><Link href="/terms" className="hover:text-slate-200 transition">Terms of Service</Link></li>
                 <li><Link href="/refunds" className="hover:text-slate-200 transition">Refund Policy</Link></li>
               </ul>

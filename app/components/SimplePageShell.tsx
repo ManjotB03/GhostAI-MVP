@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { CookieChoiceButton } from "@/app/components/CookieChoice";
 import type { ReactNode } from "react";
 
 // Shared dark shell for simple content pages (About, Contact).
@@ -29,6 +30,7 @@ export default function SimplePageShell({ children }: { children: ReactNode }) {
         © {new Date().getFullYear()} GhostAI ·{" "}
         <Link href="/partners" className="hover:text-slate-300">Partners: earn 20%</Link> ·{" "}
         <Link href="/privacy" className="hover:text-slate-300">Privacy</Link> ·{" "}
+        <CookieChoiceButton /> ·{" "}
         <Link href="/terms" className="hover:text-slate-300">Terms</Link> ·{" "}
         <Link href="/refunds" className="hover:text-slate-300">Refunds</Link>
       </footer>
