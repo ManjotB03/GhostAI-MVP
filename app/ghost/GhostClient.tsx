@@ -452,7 +452,13 @@ ${jd}`
 
   const deleteChat = async (id: string) => {
     try {
+      const cv = localStorage.getItem(`ghostai_cv_${id}`);
       localStorage.removeItem(`ghostai_cv_${id}`);
+      // The "last CV" copy goes too when it's the same CV, as the privacy policy promises.
+      if (cv && cv === localStorage.getItem("ghostai_cv_last")) {
+        localStorage.removeItem("ghostai_cv_last");
+        setHasLastCv(false);
+      }
     } catch {}
     setChats((prev) => prev.filter((c) => c.id !== id));
     if (activeChatId === id) resetComposer();
