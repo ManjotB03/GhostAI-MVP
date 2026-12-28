@@ -96,9 +96,10 @@ export default function PrivacyPage() {
               include wording from your CV. They stay until you delete the chat or your account.
             </p>
             <p className="mt-3">
-              <strong className="text-white">AI training.</strong> We use OpenAI&apos;s business API. OpenAI
-              says it doesn&apos;t train its models on data sent this way unless the customer opts in, and may
-              keep it for up to 30 days to check for misuse.
+              <strong className="text-white">AI training.</strong> We use OpenAI&apos;s business API and
+              have sharing for training switched off. OpenAI says it doesn&apos;t train its AI models on data
+              sent this way unless the customer opts in. It may keep the data for up to 30 days to check for
+              misuse, and may use some customers&apos; data to improve its safety checks.
             </p>
           </section>
 
