@@ -3,7 +3,7 @@
 export const HOME_FAQS = [
   {
     q: "Will GhostAI add skills or experience I don't have?",
-    a: "No. After every CV rewrite, GhostAI compares it with your original CV and flags any new skill, tool, employer, qualification or number, and any wording that overstates your role (like \"led\" when you only \"helped\"). You confirm it or fix it in one click before you use it.",
+    a: "It's told not to, and it checks. After every CV rewrite, GhostAI compares it with your original CV and flags any new skill, tool, employer, qualification or number, and any wording that overstates your role (like \"led\" when you only \"helped\"). You confirm it or fix it in one click. The check can miss things, so read every line before you send it.",
   },
   {
     q: "What's the best way to track job applications?",

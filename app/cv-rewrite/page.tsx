@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
-import { track } from "../components/track";
+import { track, trackCheckout } from "../components/track";
 
 const PRICE = "£49";
 
@@ -56,12 +56,12 @@ export default function CvRewritePage() {
   const [notice, setNotice] = useState("");
 
   async function buy() {
+    track("upgrade_clicked", { from: "cv-rewrite", signed_in: status === "authenticated" });
     if (status !== "authenticated") {
       window.location.href = "/signup?next=/cv-rewrite";
       return;
     }
     setBuying(true);
-    track("begin_checkout", { plan: "cv-rewrite", value: 49, currency: "GBP" });
     setNotice("");
     try {
       const res = await fetch("/api/stripe/checkout", {
@@ -71,6 +71,7 @@ export default function CvRewritePage() {
       });
       const data = await res.json().catch(() => ({}));
       if (data?.url) {
+        trackCheckout("cv-rewrite", 49);
         window.location.href = data.url;
         return;
       }

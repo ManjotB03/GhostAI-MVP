@@ -122,6 +122,8 @@ export default function ApplicationsPage() {
   const [coverText, setCoverText] = useState("");
   const [coverLoading, setCoverLoading] = useState(false);
   const [coverError, setCoverError] = useState("");
+  // The error is today's AI limit, so an upgrade would help (it wouldn't for a failed request).
+  const [coverLimit, setCoverLimit] = useState(false);
   const [coverCopied, setCoverCopied] = useState(false);
   // The same window also does interview prep for a saved application.
   const [coverKind, setCoverKind] = useState<"letter" | "prep">("letter");
@@ -257,20 +259,24 @@ export default function ApplicationsPage() {
   const [dropCol, setDropCol] = useState<Status | null>(null);
 
   const updateStatus = async (id: string, newStatus: Status) => {
-    if (apps.find((a) => a.id === id)?.status === newStatus) return;
+    const oldStatus = apps.find((a) => a.id === id)?.status;
+    if (!oldStatus || oldStatus === newStatus) return;
     // optimistic
     setApps((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a))
     );
     try {
-      await fetch(`/api/applications/${id}`, {
+      const res = await fetch(`/api/applications/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
+      if (!res.ok) throw new Error();
+      setError("");
     } catch {
-      // if it fails, reload to resync
-      setError("Status update failed. Refresh to resync.");
+      // Put the card back, so the board never shows something that wasn't saved.
+      setApps((prev) => prev.map((a) => (a.id === id ? { ...a, status: oldStatus } : a)));
+      setError("That change wasn't saved, so we've put it back. Please try again.");
     }
   };
 
@@ -305,11 +311,16 @@ export default function ApplicationsPage() {
   };
 
   const deleteApplication = async (id: string) => {
+    const index = apps.findIndex((a) => a.id === id);
+    const removed = apps[index];
     setApps((prev) => prev.filter((a) => a.id !== id));
     try {
-      await fetch(`/api/applications/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/applications/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      setError("");
     } catch {
-      setError("Delete failed. Refresh to resync.");
+      if (removed) setApps((prev) => [...prev.slice(0, index), removed, ...prev.slice(index)]);
+      setError("That application wasn't deleted. Please try again.");
     }
   };
 
@@ -318,6 +329,7 @@ export default function ApplicationsPage() {
     setCoverFor(a);
     setCoverText("");
     setCoverError("");
+    setCoverLimit(false);
     setCoverCopied(false);
     setCoverLoading(true);
 
@@ -367,6 +379,8 @@ export default function ApplicationsPage() {
         setCoverError(
           data?.message || "You've reached today's AI limit. Upgrade for more daily requests."
         );
+        setCoverLimit(tier === "free");
+        if (tier === "free") track("upgrade_prompt_shown", { reason: "daily_limit", tier, from: "tracker" });
         return;
       }
       if (!res.ok || !data?.result) {
@@ -391,7 +405,7 @@ export default function ApplicationsPage() {
             Keep every job, CV version, and status in one place.
           </p>
           <Link
-            href="/login"
+            href="/login?next=/applications"
             className="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition"
           >
             Log in
@@ -832,7 +846,15 @@ export default function ApplicationsPage() {
             {coverError && (
               <div className="text-sm text-amber-200">
                 <p className="mb-2">{coverError}</p>
-                <Link href="/pricing" className="text-sky-400 hover:text-sky-300">See plans →</Link>
+                {coverLimit && (
+                  <Link
+                    href="/pricing#one-off"
+                    onClick={() => track("upgrade_clicked", { from: "tracker_limit" })}
+                    className="text-sky-400 hover:text-sky-300"
+                  >
+                    See the Job Hunt Pass: £19 once, no renewal →
+                  </Link>
+                )}
               </div>
             )}
 
@@ -881,6 +903,19 @@ export default function ApplicationsPage() {
                     {coverKind === "prep" ? "Practise saying these out loud." : "Check every line before you send it."} Uses 2 AI requests if a CV is saved, otherwise 1.
                   </p>
                 </div>
+                {coverKind === "prep" && tier === "free" && (
+                  <p className="mt-4 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-sm text-slate-200">
+                    Want feedback on your answers before the real thing? Interview practice comes with the Job Hunt Pass:
+                    £19 once for 90 days, no renewal.{" "}
+                    <Link
+                      href="/pricing#one-off"
+                      onClick={() => track("upgrade_clicked", { from: "interview_prep" })}
+                      className="text-sky-300 underline hover:text-sky-200"
+                    >
+                      See what&apos;s included
+                    </Link>
+                  </p>
+                )}
               </>
             )}
           </div>

@@ -13,6 +13,11 @@ const SCORE_ANSWER =
 const TAILOR_ANSWER =
   "Yes, for jobs you really want. Using the job ad's own words for things you've done makes it easier for a recruiter to see you fit. Only add what's true for you.";
 
+const REJECT_ANSWER =
+  "It depends how the employer sets it up. Some use screening questions, such as whether you have the right to work, and some search or sort applications by keywords. We can't see any employer's settings, so nobody outside can tell you for certain.";
+const GRADUATE_ANSWER =
+  "Yes. Paste the job ad for the scheme and check your CV against it. Some schemes ask for an application form or online tests instead of a CV, so check what yours needs first.";
+
 export default function ATSCheckerPage() {
   const { status: authStatus } = useSession();
 
@@ -56,6 +61,7 @@ export default function ATSCheckerPage() {
       );
       return;
     }
+    track("ats_check_started");
     setLoading(true);
     setRateLimited(false);
     setResults(null);
@@ -458,6 +464,34 @@ export default function ATSCheckerPage() {
         </div>
       </section>
 
+      {/* GRADUATES */}
+      <section className="max-w-4xl mx-auto px-6 pb-20 scroll-mt-20" id="graduates">
+        <h2 className="text-3xl font-bold mb-4">Checking a graduate CV with little experience</h2>
+        <p className="text-slate-300 leading-relaxed mb-6">
+          A low score on a first CV often means the evidence is there but described in different words. Work through
+          these before you check again:
+        </p>
+        <ol className="space-y-4 text-slate-300 leading-relaxed list-decimal pl-5">
+          <li>
+            <strong className="text-white">Look at the missing keywords and ask where you&apos;ve done it.</strong> A
+            dissertation can show research and data analysis. A bar job can show handling complaints and cash.
+          </li>
+          <li>
+            <strong className="text-white">Say what you did, then what changed.</strong> &ldquo;Worked in a team on a
+            group project&rdquo; says less than &ldquo;Built the survey for a four-person project and presented the
+            results to our tutor&rdquo;.
+          </li>
+          <li>
+            <strong className="text-white">Use the job ad&apos;s word when it&apos;s true.</strong> If the ad says
+            &ldquo;stakeholders&rdquo; and you dealt with society sponsors, you can say so.
+          </li>
+          <li>
+            <strong className="text-white">Leave out what you can&apos;t back up.</strong> A higher score isn&apos;t worth
+            a skill you&apos;d struggle to talk about in an interview.
+          </li>
+        </ol>
+      </section>
+
       {/* FAQ */}
       <section className="max-w-4xl mx-auto px-6 pb-24">
         <h2 className="text-3xl sm:text-4xl font-bold mb-8 text-center">
@@ -480,11 +514,15 @@ export default function ATSCheckerPage() {
             },
             {
               q: "Can ATS software reject my CV automatically?",
-              a: "Some employers use ATS software to rank, filter, or organise CVs before recruiters review them. A poorly matched CV may be less likely to reach the interview stage.",
+              a: REJECT_ANSWER,
             },
             {
               q: "Does GhostAI guarantee interviews?",
               a: "No. GhostAI helps improve your CV, ATS match, and interview preparation, but it cannot guarantee interviews or job offers.",
+            },
+            {
+              q: "Does it work for graduate schemes and first jobs?",
+              a: GRADUATE_ANSWER,
             },
           ].map((item) => (
             <div
@@ -534,7 +572,7 @@ export default function ATSCheckerPage() {
                 name: "Can ATS software reject my CV automatically?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Some employers use ATS software to rank, filter, or organise CVs before recruiters review them.",
+                  text: REJECT_ANSWER,
                 },
               },
               {
@@ -542,8 +580,13 @@ export default function ATSCheckerPage() {
                 name: "Does GhostAI guarantee interviews?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "No. GhostAI helps improve your CV, ATS match, and interview preparation, but cannot guarantee interviews or job offers.",
+                  text: "No. GhostAI helps improve your CV, ATS match, and interview preparation, but it cannot guarantee interviews or job offers.",
                 },
+              },
+              {
+                "@type": "Question",
+                name: "Does it work for graduate schemes and first jobs?",
+                acceptedAnswer: { "@type": "Answer", text: GRADUATE_ANSWER },
               },
             ],
           }),

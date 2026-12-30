@@ -7,9 +7,10 @@ import { usePathname } from "next/navigation";
 
 // Google Analytics and Microsoft Clarity load only if the visitor accepts.
 // Clarity records visits, so it's also limited to the public pages listed here.
-// It must never load where someone's CV can appear. Any page not listed is excluded.
+// It must never load where someone's CV can appear, or where they type their name and
+// email (the enquiry forms). Any page not listed is excluded.
 const CLARITY_PAGES = [
-  "/", "/about", "/contact", "/cv-rewrite", "/lifetime", "/partners",
+  "/", "/about", "/contact", "/cv-rewrite", "/lifetime",
   "/pricing", "/privacy", "/refunds", "/terms",
 ];
 const clarityAllowed = (path: string) => CLARITY_PAGES.includes(path) || path.startsWith("/compare/");
@@ -89,7 +90,10 @@ export default function CookieChoice() {
               function gtag(){dataLayer.push(arguments);}
               gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
               gtag('js', new Date());
-              gtag('config', 'G-4ENL3PHNKD');
+              // Stripe adds its payment session ID to the success page address. Leave it out.
+              var pageUrl = new URL(location.href);
+              pageUrl.searchParams.delete('session_id');
+              gtag('config', 'G-4ENL3PHNKD', { page_location: pageUrl.href });
             `}
           </Script>
         </>

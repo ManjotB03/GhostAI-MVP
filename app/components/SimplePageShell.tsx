@@ -13,7 +13,7 @@ export default function SimplePageShell({ children }: { children: ReactNode }) {
             <Image src="/ghostai-icon.svg" alt="" width={28} height={28} unoptimized />
             <span className="font-bold">GhostAI</span>
           </Link>
-          <nav className="flex items-center gap-5 text-sm text-slate-300">
+          <nav className="flex items-center gap-3 sm:gap-5 text-sm text-slate-300">
             <Link href="/pricing" className="hover:text-white transition">Pricing</Link>
             <Link href="/partners" className="hover:text-white transition">Partners</Link>
             <Link

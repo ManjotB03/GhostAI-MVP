@@ -13,6 +13,8 @@ export default function AudiencePage(props: {
   cta: string;
   featuresTitle: string;
   features: Card[];
+  /** Extra card sections, shown between the features and the steps. */
+  sections?: { title: string; intro?: string; cards: Card[] }[];
   stepsTitle: string;
   steps: Card[];
   faqs: { q: string; a: ReactNode }[];
@@ -49,6 +51,21 @@ export default function AudiencePage(props: {
             </div>
           ))}
         </div>
+
+        {props.sections?.map((s) => (
+          <section key={s.title} className="mb-14">
+            <h2 className="text-2xl font-bold mb-3">{s.title}</h2>
+            {s.intro && <p className="text-slate-300 mb-6 max-w-3xl">{s.intro}</p>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {s.cards.map((c) => (
+                <div key={c.title} className={card}>
+                  <h3 className="font-semibold mb-2">{c.title}</h3>
+                  <p className="text-sm text-slate-300 leading-relaxed">{c.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
 
         <h2 className="text-2xl font-bold mb-6">{props.stepsTitle}</h2>
         <ol className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-14">
