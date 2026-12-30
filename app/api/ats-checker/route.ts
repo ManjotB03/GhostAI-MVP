@@ -145,7 +145,7 @@ export async function POST(request: Request) {
             role: "system",
             content:
               'You are an ATS and CV expert. Return ONLY valid JSON: { "improvements": string[] } with exactly 3 concise, specific improvements that would make this CV a better match for this job. ' +
-              "Only point out problems that are actually in the CV. Never suggest adding experience, skills, dates or numbers the person doesn't have; say \"if you have it\" where relevant. Do not give a score. " + spellingRule(cv, jobDescription),
+              "Only point out problems that are actually in the CV. Never suggest adding experience, skills, dates or numbers the person doesn't have; say \"if you have it\" where relevant. Never suggest changing or tailoring their past job titles, employers or dates: employers check these. Suggest the profile, bullet points or skills instead. Do not give a score. " + spellingRule(cv, jobDescription),
           },
           {
             role: "user",
