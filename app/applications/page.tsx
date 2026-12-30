@@ -7,6 +7,7 @@ import { useSession, signOut } from "next-auth/react";
 import { downloadPdf, downloadWord } from "@/lib/exportDoc";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { track } from "../components/track";
 
 type Status = "saved" | "applied" | "interview" | "offer" | "rejected" | "no_response";
 
@@ -228,6 +229,7 @@ export default function ApplicationsPage() {
       const data = await res.json().catch(() => null);
       if (res.ok && data?.application) {
         setApps((prev) => [data.application, ...prev]);
+        track("application_saved", { from: "tracker" });
         setCompany("");
         setRoleTitle("");
         setJobDescription("");

@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { supabaseServer } from "@/lib/supabaseServer";
+import { hasActivity } from "@/lib/users";
+import { allow, clientIp } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  if (!allow(`signup:${clientIp(req)}`, 60, 60 * 60_000)) {
+    return NextResponse.json({ error: "Too many sign-ups from this network. Please try again later." }, { status: 429 });
+  }
+
   try {
     const body = await req.json().catch(() => null);
 
@@ -18,9 +24,13 @@ export async function POST(req: Request) {
       );
     }
 
-    if (password.length < 6) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    }
+
+    if (password.length < 8) {
       return NextResponse.json(
-        { error: "Password must be at least 6 characters long." },
+        { error: "Password must be at least 8 characters long." },
         { status: 400 }
       );
     }
@@ -36,16 +46,16 @@ export async function POST(req: Request) {
       console.error("SIGNUP existing user check error:", existingErr);
       return NextResponse.json(
         {
-          error: "Database error checking existing user.",
-          details: existingErr.message,
+          error: "We couldn't create your account right now. Please try again.",
         },
         { status: 500 }
       );
     }
 
-    if (existingUser) {
+    // Some Google accounts were in use before they had a user record.
+    if (existingUser || (await hasActivity(email))) {
       return NextResponse.json(
-        { error: "An account with this email already exists." },
+        { error: "An account with this email already exists. Log in, or use Continue with Google." },
         { status: 409 }
       );
     }
@@ -58,12 +68,6 @@ export async function POST(req: Request) {
       subscription_tier: "free",
     };
 
-    console.log("SIGNUP insert payload:", {
-      email: insertPayload.email,
-      hasPasswordHash: !!insertPayload.password_hash,
-      subscription_tier: insertPayload.subscription_tier,
-    });
-
     const { data: createdUser, error: createErr } = await supabaseServer
       .from("app_users")
       .insert(insertPayload)
@@ -74,8 +78,7 @@ export async function POST(req: Request) {
       console.error("SIGNUP create error:", createErr);
       return NextResponse.json(
         {
-          error: "Failed to create account.",
-          details: createErr.message,
+          error: "We couldn't create your account right now. Please try again.",
         },
         { status: 500 }
       );
@@ -90,8 +93,7 @@ export async function POST(req: Request) {
     console.error("SIGNUP server error:", err);
     return NextResponse.json(
       {
-        error: "Server error.",
-        details: err?.message || "Unknown",
+        error: "We couldn't create your account right now. Please try again.",
       },
       { status: 500 }
     );

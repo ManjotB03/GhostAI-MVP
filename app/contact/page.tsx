@@ -29,7 +29,11 @@ export default function ContactPage() {
 
         <p className="text-slate-400 mt-8">I aim to reply within 2 working days.</p>
         <p className="text-slate-400 mt-3">
-          Coach, CV writer or organisation?{" "}
+          University?{" "}
+          <Link href="/for-universities" className="text-sky-400 hover:text-sky-300">
+            Ask about a pilot
+          </Link>
+          . Coach, CV writer or organisation?{" "}
           <Link href="/partners" className="text-sky-400 hover:text-sky-300">
             See how GhostAI works with partners
           </Link>

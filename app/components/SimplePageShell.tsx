@@ -29,6 +29,8 @@ export default function SimplePageShell({ children }: { children: ReactNode }) {
       <footer className="border-t border-slate-800 py-6 px-6 text-center text-sm text-slate-500">
         © {new Date().getFullYear()} GhostAI ·{" "}
         <Link href="/partners" className="hover:text-slate-300">Partners: earn 20%</Link> ·{" "}
+        <Link href="/for-universities" className="hover:text-slate-300">Universities</Link> ·{" "}
+        <Link href="/for-organisations" className="hover:text-slate-300">Organisations</Link> ·{" "}
         <Link href="/privacy" className="hover:text-slate-300">Privacy</Link> ·{" "}
         <CookieChoiceButton /> ·{" "}
         <Link href="/terms" className="hover:text-slate-300">Terms</Link> ·{" "}

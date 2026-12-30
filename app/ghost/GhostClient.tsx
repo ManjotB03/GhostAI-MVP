@@ -11,6 +11,8 @@ import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { DOC_TEMPLATES, downloadPdf, downloadWord, type DocTemplate } from "@/lib/exportDoc";
 import { GENERAL_ROLE, OTHER_ROLES, TECH_ROLES, isGeneralRole } from "@/lib/roles";
+import { jobAdFrom } from "@/lib/jobAd";
+import { track } from "../components/track";
 import { keywordMatch, scoreCv, type AtsCheck, type KeywordMatch } from "@/lib/atsScore";
 
 // The claims check should only look at text GhostAI wrote as CV content.
@@ -227,12 +229,19 @@ export default function GhostClient({
   const FIX_ALL = "__all__";
   const [savingApplication, setSavingApplication] = useState(false);
   const [applicationSaved, setApplicationSaved] = useState(false);
+  // The job ad behind the current answer, saved with the application.
+  const [jobAd, setJobAd] = useState("");
   const [loading, setLoading] = useState(false);
 
   const [showUpgradeBox, setShowUpgradeBox] = useState(false);
-  const [upgradeTitle, setUpgradeTitle] = useState("Upgrade to Pro");
+  // The box sits below the form, so bring it into view when it opens.
+  const upgradeRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (showUpgradeBox) upgradeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [showUpgradeBox]);
+  const [upgradeTitle, setUpgradeTitle] = useState("Need more AI today?");
   const [upgradeMessage, setUpgradeMessage] = useState(
-    "Unlock more CV rewrites, interview coaching, and stronger responses."
+    ""
   );
   const [limitMeta, setLimitMeta] = useState<{
     tier?: string;
@@ -404,6 +413,8 @@ ${jd}`
     setActiveChatId(null);
     setTask("");
     setResponse("");
+    setJobAd("");
+    setHandoffLoaded(false);
     setAtsScore(null);
     setAtsDetail(null);
     setClaims(null);
@@ -425,6 +436,9 @@ ${jd}`
     setCustomRole(chat.customRole);
     setTask(chat.task);
     setResponse(chat.response);
+    setJobAd(jobAdFrom(chat.task));
+    setApplicationSaved(false);
+    setHandoffLoaded(false);
     setAtsScore(chat.atsScore);
     setAtsDetail(null);
 
@@ -546,11 +560,14 @@ ${jd}`
     setAtsScore(null);
     setAtsDetail(null);
     setClaims(null);
-    setUpgradeTitle("You've hit your free limit");
+    const isFree = !data?.tier || data.tier === "free";
+    setUpgradeTitle(isFree ? "You've used today's free AI requests" : "You've used today's AI requests");
     setUpgradeMessage(
-      data?.message ||
-        "Upgrade to Pro for more CV rewrites, interview coaching, and stronger answers."
+      isFree
+        ? "They reset at midnight UTC, and your tracker keeps working as normal. If you're applying to a lot of jobs, the Job Hunt Pass gives you 45 a day."
+        : "They reset at midnight UTC. Your tracker and saved work are still here."
     );
+    track("upgrade_prompt_shown", { reason: "daily_limit", tier: String(data?.tier || "free") });
     setLimitMeta({
       tier: data?.tier,
       used: data?.used,
@@ -564,10 +581,11 @@ ${jd}`
     setAtsScore(null);
     setAtsDetail(null);
     setClaims(null);
-    setUpgradeTitle("Interview Mock is a Pro feature");
+    setUpgradeTitle("Interview mock comes with the Job Hunt Pass");
     setUpgradeMessage(
-      data?.message || "Upgrade to Pro to unlock Interview Mock Mode."
+      "Paste an interview question and your answer, and get tough, practical feedback using your CV. The pass also gives you 45 AI requests a day."
     );
+    track("upgrade_prompt_shown", { reason: "interview_mock", tier: "free" });
     setLimitMeta(null);
     setShowUpgradeBox(true);
   };
@@ -647,6 +665,11 @@ ${jd}`
 
       setAtsScore(score);
       setResponse(cleaned || "No response returned.");
+      // A follow-up like "make it shorter" keeps the job ad from the message before.
+      const ad = jobAdFrom(taskToSend);
+      if (ad) setJobAd(ad);
+      setHandoffLoaded(false);
+      if (usedDoc) track("cv_tailored", { from_checker: handoffLoaded, has_job_ad: !!(ad || jobAd) });
 
       // Safety check: flag anything the rewrite added that isn't in the original CV.
       setClaims(null);
@@ -948,7 +971,8 @@ ${jd}`
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-3 justify-center mb-6 max-w-3xl">
+            {/* Out of the way while a CV and job ad are waiting to be tailored. */}
+            <div className={`flex-wrap gap-3 justify-center mb-6 max-w-3xl ${handoffLoaded && !response ? "hidden" : "flex"}`}>
               {STARTER_PROMPTS.map((p) => (
                 <button
                   key={p}
@@ -959,6 +983,38 @@ ${jd}`
                 </button>
               ))}
             </div>
+
+            {handoffLoaded && docText && !response && (
+              <div className="w-full max-w-xl mb-6 rounded-2xl border border-sky-500/40 bg-sky-500/10 p-5 text-center">
+                <p className="text-lg font-semibold text-white">Your CV and job ad are ready</p>
+                <p className="mt-1 mb-4 text-sm text-slate-300">
+                  One click tailors your CV to that job. Anything added that isn&apos;t in your CV gets flagged for you to check.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={loading}
+                  className="rounded-xl bg-sky-500 hover:bg-sky-400 px-6 py-3 font-bold text-slate-950 transition disabled:opacity-70"
+                >
+                  {loading ? `Tailoring your CV... ${loadingSecs}s` : "Tailor my CV now"}
+                </button>
+                <p className="mt-2 text-xs text-slate-400">
+                  Usually 15 to 30 seconds.{" "}
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => {
+                      setDocText("");
+                      setTask("");
+                      setHandoffLoaded(false);
+                    }}
+                    className="underline hover:text-white"
+                  >
+                    Start with something else
+                  </button>
+                </p>
+              </div>
+            )}
 
             <GettingStarted tailored={!!response || chats.length > 0} savedNow={applicationSaved} />
 
@@ -1150,25 +1206,6 @@ ${jd}`
               )}
               {accountCvMsg && <p className="mt-1 text-xs text-slate-300">{accountCvMsg}</p>}
 
-              {handoffLoaded && !file && docText && (
-                <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-100">
-                  <span>
-                    ✓ Your CV and job ad from the ATS check are loaded. Press send to get your tailored CV.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDocText("");
-                      setTask("");
-                      setHandoffLoaded(false);
-                    }}
-                    className="shrink-0 text-xs text-sky-300 hover:text-white underline"
-                  >
-                    Clear
-                  </button>
-                </div>
-              )}
-
               {fileWarning && (
                 <div className="mt-3 text-sm bg-yellow-900/40 border border-yellow-700 text-yellow-200 p-3 rounded-lg">
                   {fileWarning}
@@ -1236,7 +1273,7 @@ ${jd}`
             )}
 
             {showUpgradeBox && (
-              <div className="mt-2 mb-6 w-full max-w-2xl rounded-2xl border border-sky-500/40 bg-sky-500/10 p-5 text-center">
+              <div ref={upgradeRef} role="status" className="mt-2 mb-6 w-full max-w-2xl rounded-2xl border border-sky-500/40 bg-sky-500/10 p-5 text-center">
                 <h3 className="text-xl font-bold text-white mb-2">{upgradeTitle}</h3>
                 <p className="text-slate-300 mb-4">{upgradeMessage}</p>
 
@@ -1247,21 +1284,29 @@ ${jd}`
                 )}
 
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <a
-                    href="/pricing"
-                    className="px-6 py-3 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold transition"
-                  >
-                    Upgrade to Pro
-                  </a>
+                  {(!limitMeta?.tier || limitMeta.tier === "free") && (
+                    <a
+                      href="/pricing#one-off"
+                      onClick={() => track("upgrade_clicked", { from: "coach" })}
+                      className="px-6 py-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition"
+                    >
+                      See the Job Hunt Pass: £19
+                    </a>
+                  )}
 
                   <button
                     type="button"
                     onClick={() => setShowUpgradeBox(false)}
                     className="px-6 py-3 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 transition"
                   >
-                    Maybe later
+                    Not now
                   </button>
                 </div>
+                {(!limitMeta?.tier || limitMeta.tier === "free") && (
+                  <p className="mt-3 text-xs text-slate-400">
+                    One payment for 90 days. It doesn&apos;t renew, and you can get a full refund within 14 days.
+                  </p>
+                )}
               </div>
             )}
 
@@ -1348,7 +1393,7 @@ ${jd}`
             {response && (
               <div ref={outputRef} className="mt-6 p-5 w-full max-w-3xl bg-slate-800 rounded-2xl border border-slate-700 scroll-mt-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                  <div className="text-sm text-slate-300">Output (Markdown)</div>
+                  <div className="text-sm text-slate-300">Your result</div>
                   <div className="flex flex-wrap items-center sm:justify-end gap-2">
                     <button
                       type="button"
@@ -1362,7 +1407,7 @@ ${jd}`
                             body: JSON.stringify({
                               roleTitle: generalReview ? null : effectiveTargetRole || null,
                               company: null,
-                              jobDescription: docText ? docText.slice(0, 12000) : null,
+                              jobDescription: jobAd || null,
                               cvVersion: response || null,
                               matchScore: atsScore,
                               sourceChatId: activeChatId || null,
@@ -1371,6 +1416,7 @@ ${jd}`
                           });
                           if (res.ok) {
                             setApplicationSaved(true);
+                            track("application_saved", { from: "coach" });
                           }
                         } catch {
                           // silent; button stays available to retry

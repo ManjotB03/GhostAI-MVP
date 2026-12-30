@@ -20,7 +20,9 @@ export const metadata = {
   description:
     "GhostAI is a free job application tracker and CV tailoring tool. Tailor your CV to every job, track every application in one place, and get a reminder when you haven't heard back.",
   alternates: {
-    canonical: "/",
+    // Each page points at itself unless it sets its own. "/" here told Google that
+    // every page without one was a copy of the homepage.
+    canonical: "./",
   },
   openGraph: {
     title: "Job Application Tracker & CV Tailoring Tool | GhostAI",

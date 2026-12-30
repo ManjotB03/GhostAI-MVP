@@ -369,7 +369,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           upgradeRequired: true,
-          message: "Upgrade to Pro to use Interview Mock Mode.",
+          message: "Interview mock comes with the Job Hunt Pass: £19 once for 90 days, no renewal.",
         },
         { status: 402 }
       );
@@ -414,7 +414,9 @@ export async function POST(req: Request) {
           limit: dailyLimit,
           cost,
           message:
-            "You've hit your daily limit. Upgrade to Pro for more CV rewrites, interview coaching, and stronger answers.",
+            tier === "free"
+              ? "You've used today's free AI requests. They reset at midnight UTC. The Job Hunt Pass gives you 45 a day: £19 once for 90 days, no renewal."
+              : "You've used today's AI requests. They reset at midnight UTC.",
         },
         { status: 403 }
       );
@@ -435,7 +437,14 @@ export async function POST(req: Request) {
     }
 
     const finalTask = isFix ? fixTask(userTask, docText) : buildFinalTask(userTask, docText, targetRole, memoryText);
-    const result = await runAI(finalTask, mode, isFix ? 0.2 : 0.6, spellingRule(docText, userTask));
+    let result: string;
+    try {
+      result = await runAI(finalTask, mode, isFix ? 0.2 : 0.6, spellingRule(docText, userTask));
+    } catch (err) {
+      // They got nothing, so give the allowance back.
+      await supabaseServer.from("ai_usage").update({ count: used }).eq("email", email).eq("date", today).eq("count", usedNext);
+      throw err;
+    }
 
     return NextResponse.json({
       result,

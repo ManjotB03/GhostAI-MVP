@@ -45,11 +45,11 @@ const chips = (items: string[], bg: string, fg: string) =>
 export function atsReportEmail(report: Report) {
   const colour = report.score >= 70 ? "#16a34a" : report.score >= 45 ? "#d97706" : "#dc2626";
   return renderEmail({
-    preheader: `Your CV matched ${report.score}% of the job ad. Here's what to fix first.`,
+    preheader: `Your CV scored ${report.score}% for this job. Here's what to fix first.`,
     heading: "Your ATS report",
     body:
       panel(
-        `<span style="font-size:36px;line-height:44px;font-weight:800;color:${colour}">${report.score}%</span><br><span style="color:#64748b">keyword match with the job ad</span>`
+        `<span style="font-size:36px;line-height:44px;font-weight:800;color:${colour}">${report.score}%</span><br><span style="color:#64748b">GhostAI match score: keywords and CV format. Our own estimate, not an employer's score.</span>`
       ) +
       h3("Missing keywords") +
       chips(report.missing, "#fee2e2", "#991b1b") +

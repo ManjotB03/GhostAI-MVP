@@ -771,6 +771,8 @@ export default function HomePage() {
               <ul className="space-y-2 text-sm text-slate-400">
                 <li><Link href="/about" className="hover:text-slate-200 transition">About</Link></li>
                 <li><Link href="/partners" className="hover:text-slate-200 transition">Partners: earn 20%</Link></li>
+                <li><Link href="/for-universities" className="hover:text-slate-200 transition">For universities</Link></li>
+                <li><Link href="/for-organisations" className="hover:text-slate-200 transition">For organisations</Link></li>
                 <li><Link href="/contact" className="hover:text-slate-200 transition">Contact</Link></li>
               </ul>
             </div>

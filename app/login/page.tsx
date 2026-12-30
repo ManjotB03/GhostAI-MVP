@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useEffect, useState, FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import Image from "next/image";
 import { nextPath } from "@/lib/nextPath";
@@ -11,6 +11,12 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Keep where they were going if they need to create an account instead.
+  const [signupHref, setSignupHref] = useState("/signup");
+  useEffect(() => {
+    const next = nextPath("");
+    if (next) setSignupHref(`/signup?next=${encodeURIComponent(next)}`);
+  }, []);
 
   // EMAIL + PASSWORD LOGIN (NextAuth Credentials Provider)
   const handleEmailLogin = async (e: FormEvent) => {
@@ -19,8 +25,9 @@ export default function LoginPage() {
     setErrorMsg(null);
 
     const res = await signIn("credentials", {
-      email,
-      password,
+      // Accounts are stored this way at sign-up.
+      email: email.trim().toLowerCase(),
+      password: password.trim(),
       redirect: false,
     });
 
@@ -142,7 +149,7 @@ export default function LoginPage() {
         <p className="mt-8 text-center text-sm text-slate-400">
           Don&apos;t have an account?{" "}
           <a
-            href="/signup"
+            href={signupHref}
             className="text-sky-400 hover:text-sky-300 font-medium"
           >
             Sign up
