@@ -88,6 +88,15 @@ export default function ProofLineBuilder({ targetRole }: { targetRole: string })
         className="w-full min-h-[80px] rounded-lg bg-slate-950 border border-slate-700 p-3 text-sm text-white outline-none focus:border-sky-500 mb-3"
       />
 
+      {/* Question used with permission from Julia Pawar, who asked to be credited. */}
+      <div className="mb-4 border-l-2 border-sky-500/60 pl-3">
+        <p className="text-sm text-slate-200">
+          Stuck, or thinking &ldquo;that was just part of my job&rdquo;? Ask yourself:{" "}
+          <strong className="text-white">what would your colleagues always come to you for?</strong>
+        </p>
+        <p className="mt-1 text-xs text-slate-400">Question from Julia Pawar, Career Transition Coach</p>
+      </div>
+
       <label className="block text-sm text-slate-300 mb-1">What happened as a result? (optional)</label>
       <input
         value={result}
