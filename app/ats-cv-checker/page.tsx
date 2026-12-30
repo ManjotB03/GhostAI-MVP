@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import EmailCapture from "../components/EmailCapture";
 import FileDropTextarea from "../components/FileDropTextarea";
+import SampleCheck from "../components/SampleCheck";
 import { track } from "../components/track";
 
 const SCORE_ANSWER =
@@ -136,13 +137,12 @@ export default function ATSCheckerPage() {
       {/* HERO */}
       <section className="max-w-4xl mx-auto px-6 pt-16 text-center">
         <h1 className="text-4xl sm:text-5xl font-extrabold mb-6">
-          Free ATS CV Checker
+          Free ATS CV checker: see what your CV is missing
         </h1>
 
         <p className="text-lg sm:text-xl text-slate-300 mb-8">
-          GhostAI&apos;s free <strong className="font-semibold text-white">ATS CV checker</strong> compares your CV (or resume) with a job
-          description and gives you an instant match score, missing keywords
-          and 3 improvements. No signup needed.
+          Paste your CV (or resume) and a job ad to get a match score, the missing keywords and 3
+          improvements. Then tailor it honestly: GhostAI flags anything it adds that wasn&apos;t in your CV.
         </p>
 
         <div className="flex flex-wrap justify-center gap-3 mb-12">
@@ -158,6 +158,14 @@ export default function ATSCheckerPage() {
             Instant results
           </span>
         </div>
+
+        {!results && !rateLimited && (
+          <p className="-mt-6 mb-10 text-sm">
+            <a href="#example" className="text-sky-400 hover:text-sky-300 underline-offset-2 hover:underline">
+              See an example result
+            </a>
+          </p>
+        )}
       </section>
 
       {/* TOOL */}
@@ -222,6 +230,8 @@ export default function ATSCheckerPage() {
             </button>
           </div>
         )}
+
+        {!results && !rateLimited && <SampleCheck />}
 
         {/* RESULTS */}
         {results && (
