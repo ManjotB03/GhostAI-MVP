@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SimplePageShell from "../components/SimplePageShell";
+import EnquiryForm from "../components/EnquiryForm";
 
 export const metadata = {
   title: "For coaches & organisations – GhostAI",
@@ -8,7 +9,6 @@ export const metadata = {
 };
 
 const EMAIL = "ghostaicorp@gmail.com";
-const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("GhostAI partner code")}`;
 
 const CLIENT_GETS = [
   "Their CV tailored to each job description, with a match score and the keywords they're missing",
@@ -63,7 +63,7 @@ const STEPS = [
   {
     n: "1",
     title: "Try it yourself",
-    body: "Email me and I'll set you up with full access, so you can test it on a real CV and job ad first.",
+    body: "Get in touch and I'll set you up with full access, so you can test it on a real CV and job ad first.",
   },
   {
     n: "2",
@@ -94,7 +94,7 @@ export default function PartnersPage() {
         </p>
         <div className="flex flex-col sm:flex-row gap-3 mb-14">
           <a
-            href={MAILTO}
+            href="#enquire"
             className="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-center transition"
           >
             Get your partner code
@@ -154,6 +154,13 @@ export default function PartnersPage() {
             </div>
           ))}
         </div>
+
+        <p className="-mt-8 mb-14 text-slate-300">
+          Supporting a whole group? See{" "}
+          <Link href="/for-universities" className="text-sky-400 hover:text-sky-300 underline">GhostAI for universities</Link>{" "}
+          or{" "}
+          <Link href="/for-organisations" className="text-sky-400 hover:text-sky-300 underline">for organisations</Link>.
+        </p>
 
         <h2 className="text-2xl font-bold mb-6">How it works</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-14">
@@ -220,18 +227,16 @@ export default function PartnersPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-7 text-center">
-          <h2 className="text-2xl font-bold mb-2">Want your own partner code?</h2>
-          <p className="text-slate-300 mb-5">
-            Email me with a line about who you support, and I&apos;ll set you up to try it first. I aim to reply within 2 working days.
-          </p>
-          <a
-            href={MAILTO}
-            className="inline-block px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition"
-          >
-            {EMAIL}
-          </a>
-        </div>
+        <EnquiryForm
+          heading="Want your own partner code?"
+          intro="Tell me who you support, and I'll set you up to try it first."
+          button="Ask for a partner code"
+          interest="A partner code"
+        />
+        <p className="mt-4 text-center text-sm text-slate-400">
+          Prefer email?{" "}
+          <a href={`mailto:${EMAIL}`} className="text-sky-400 hover:text-sky-300">{EMAIL}</a>
+        </p>
       </div>
     </SimplePageShell>
   );

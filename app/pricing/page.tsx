@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import SimplePageShell from "../components/SimplePageShell";
+import { track } from "../components/track";
 
 // Four clear choices. Pro/Ultimate subscriptions are hidden for new visitors
 // (existing subscribers keep them and can manage them via Manage Billing).
@@ -16,6 +17,10 @@ const FAQS = [
   {
     q: "Can I use GhostAI for free?",
     a: "Yes. The free plan includes 10 AI requests a day, CV feedback, a match score and unlimited application tracking. The ATS checker works without an account at all.",
+  },
+  {
+    q: "What counts as an AI request?",
+    a: "A message that uses your CV counts as 2, and one without it counts as 1. So the free plan covers 5 CV requests a day, and the Job Hunt Pass covers 22. The ATS checker doesn't use any, and neither does saving or updating applications.",
   },
   {
     q: "Why one-off passes instead of a subscription?",
@@ -74,6 +79,7 @@ export default function PricingPage() {
     }
     try {
       setPassLoading(true);
+      track("begin_checkout", { plan: "job-hunt-pass", value: 19, currency: "GBP" });
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -251,7 +257,12 @@ export default function PricingPage() {
           </div>
         </div>
 
-        <p className="mt-12 text-sm text-slate-500">
+        <p className="mt-12 text-sm text-slate-400">
+          Buying for a group?{" "}
+          <Link href="/for-universities" className="text-sky-400 hover:text-sky-300">Universities</Link> ·{" "}
+          <Link href="/for-organisations" className="text-sky-400 hover:text-sky-300">Organisations</Link>
+        </p>
+        <p className="mt-4 text-sm text-slate-500">
           Not ready yet?{" "}
           <Link href="/ats-cv-checker" className="text-sky-400 hover:text-sky-300">
             Try the free ATS checker →

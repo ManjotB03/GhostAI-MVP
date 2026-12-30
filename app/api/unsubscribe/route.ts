@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { verifyUnsubscribeToken } from "@/lib/emailTokens";
+import { ensureUserRow } from "@/lib/users";
 
 export const runtime = "nodejs";
 
@@ -13,6 +14,8 @@ async function optOut(req: Request) {
   const email = String(url.searchParams.get("e") || "").toLowerCase().trim();
   const token = String(url.searchParams.get("t") || "");
   if (!verifyUnsubscribeToken(email, token)) return false;
+  // Without a user row the update would change nothing and reminders would carry on.
+  if (!(await ensureUserRow(email))) return false;
   const { error } = await supabaseServer.from("app_users").update({ email_reminders: false }).eq("email", email);
   if (error) {
     console.error("UNSUBSCRIBE ERROR:", error.message);

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { nextPath } from "@/lib/nextPath";
+import { track } from "../components/track";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -21,6 +22,19 @@ export default function SignupPage() {
 
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+
+  // Arriving from the free checker with a CV and job ad ready to use.
+  const [fromChecker, setFromChecker] = useState(false);
+  // Keep where they were going (e.g. the pass) if they switch to logging in.
+  const [loginHref, setLoginHref] = useState("/login");
+  useEffect(() => {
+    try {
+      const h = JSON.parse(localStorage.getItem("ghostai_handoff") || "null");
+      setFromChecker(!!h?.cv && Date.now() - Number(h.ts) < 24 * 60 * 60 * 1000 && nextPath() === "/ghost");
+    } catch {}
+    const next = nextPath("");
+    if (next) setLoginHref(`/login?next=${encodeURIComponent(next)}`);
+  }, []);
 
   async function handleSignup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -70,6 +84,7 @@ export default function SignupPage() {
       }
 
       setSuccess("Account created. Logging you in...");
+      track("sign_up", { method: "email", from_checker: fromChecker });
 
       const loginRes = await signIn("credentials", {
         email: cleanEmail,
@@ -111,11 +126,13 @@ export default function SignupPage() {
 
         {/* Heading */}
         <h1 className="text-3xl font-bold text-center text-white mb-2">
-          Create your free account
+          {fromChecker ? "Your CV is ready to tailor" : "Create your free account"}
         </h1>
 
         <p className="text-slate-400 text-center mb-8">
-          Get your CV match score and missing keywords — free to start, no card required
+          {fromChecker
+            ? "Create a free account and we'll carry on with the CV and job ad you just checked."
+            : "Tailor your CV to each job and track every application. Free to start, no card needed."}
         </p>
 
         {/* Google button */}
@@ -166,6 +183,7 @@ export default function SignupPage() {
             <input
               type="email"
               placeholder="Email address"
+              aria-label="Email address"
               autoComplete="email"
               value={email}
               onBlur={() => {
@@ -191,7 +209,8 @@ export default function SignupPage() {
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
-                placeholder="Create a password"
+                placeholder="Create a password (8+ characters)"
+                aria-label="Password"
                 autoComplete="new-password"
                 value={password}
                 onBlur={() => {
@@ -258,7 +277,7 @@ export default function SignupPage() {
         <p className="mt-8 text-center text-sm text-slate-400">
           Already have an account?{" "}
           <a
-            href="/login"
+            href={loginHref}
             className="text-sky-400 hover:text-sky-300 font-medium"
           >
             Log in

@@ -84,6 +84,7 @@ export default function FileDropTextarea({ value, onChange, placeholder, label }
         }}
       >
         <textarea
+          aria-label={label}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}

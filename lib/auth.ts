@@ -4,6 +4,7 @@ import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { supabaseServer } from "./supabaseServer";
+import { ensureUserRow } from "./users";
 
 export const authOptions: NextAuthOptions = {
   pages: {
@@ -54,7 +55,12 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user }) {
-      if (user) token.user = user;
+      if (user) {
+        token.user = user;
+        // Google sign-in has no sign-up step, so create the account record here.
+        // Never blocks the sign-in if the database is briefly unavailable.
+        await ensureUserRow(user.email).catch(() => false);
+      }
       return token;
     },
     async session({ session, token }) {

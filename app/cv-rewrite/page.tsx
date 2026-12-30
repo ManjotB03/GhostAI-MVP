@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
+import { track } from "../components/track";
 
 const PRICE = "£49";
 
@@ -60,6 +61,7 @@ export default function CvRewritePage() {
       return;
     }
     setBuying(true);
+    track("begin_checkout", { plan: "cv-rewrite", value: 49, currency: "GBP" });
     setNotice("");
     try {
       const res = await fetch("/api/stripe/checkout", {

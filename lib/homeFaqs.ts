@@ -27,6 +27,6 @@ export const HOME_FAQS = [
   },
   {
     q: "What happens to my CV?",
-    a: "Your CV is only used to give you feedback. It's never sold or shared.",
+    a: "It's used to give you feedback and is never sold. OpenAI processes the text to write the suggestions, and we have sharing for AI training switched off. Uploaded files aren't kept, and your CV text is only saved to your account if you ask.",
   },
 ];

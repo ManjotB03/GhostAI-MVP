@@ -4,6 +4,7 @@ import OpenAI from "openai";
 import { ATS_MODEL } from "@/lib/aiModels";
 import { spellingRule } from "@/lib/aiStyle";
 import { authOptions } from "@/lib/auth";
+import { allow } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
@@ -75,6 +76,11 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Free for users, but each call costs money. Well above what normal use needs.
+  if (!allow(`claims:${session.user.email}`, 60, 60 * 60_000)) {
+    return NextResponse.json({ error: "Too many checks. Please try again later." }, { status: 429 });
   }
 
   const body = await req.json().catch(() => null);

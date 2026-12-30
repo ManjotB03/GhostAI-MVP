@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDocumentProxy } from "unpdf";
+import { allow, clientIp } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,6 +57,10 @@ async function extractPdfText(buffer: Buffer): Promise<string> {
 }
 
 export async function POST(req: Request) {
+  if (!allow(`filetext:${clientIp(req)}`, 100, 10 * 60_000)) {
+    return NextResponse.json({ error: "Too many uploads. Try again in a few minutes, or paste the text." }, { status: 429 });
+  }
+
   try {
     const form = await req.formData();
     const f = form.get("file");
@@ -111,8 +116,7 @@ export async function POST(req: Request) {
     console.error("FILETEXT ERROR:", err);
     return NextResponse.json(
       {
-        error: "File parse failed",
-        details: err?.message || String(err) || "Unknown",
+        error: "We couldn't read that file. Try another format, or paste the text.",
       },
       { status: 500 }
     );

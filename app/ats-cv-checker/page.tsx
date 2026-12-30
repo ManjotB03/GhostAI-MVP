@@ -1,11 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import EmailCapture from "../components/EmailCapture";
 import FileDropTextarea from "../components/FileDropTextarea";
+import { track } from "../components/track";
+
+const SCORE_ANSWER =
+  "On GhostAI's checker, 70% or higher means your CV covers most of the job ad's keywords and passes most of our format checks. It's our own score, not one an employer sees, and there's no pass mark that applies everywhere.";
+const TAILOR_ANSWER =
+  "Yes, for jobs you really want. Using the job ad's own words for things you've done makes it easier for a recruiter to see you fit. Only add what's true for you.";
 
 export default function ATSCheckerPage() {
   const { status: authStatus } = useSession();
@@ -13,6 +19,7 @@ export default function ATSCheckerPage() {
   // Carry the CV + job ad into the CV coach so the user doesn't paste them again.
   // Stored only in this browser (localStorage), read once by the CV coach.
   const continueToCoach = () => {
+    track("ats_to_coach", { signed_in: authStatus === "authenticated" });
     try {
       localStorage.setItem(
         "ghostai_handoff",
@@ -31,9 +38,25 @@ export default function ATSCheckerPage() {
   const [error, setError] = useState("");
   const [rateLimited, setRateLimited] = useState(false);
 
+  // The score appears below two tall boxes, so bring it into view.
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (results) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [results]);
+
   async function handleCheck() {
-    setLoading(true);
+    if (loading) return;
     setError("");
+    if (cv.trim().length < 50 || jobDescription.trim().length < 50) {
+      setResults(null);
+      setError(
+        cv.trim().length < 50
+          ? "Add your CV first: paste the text or upload the file."
+          : "Add the job description too, so there's something to compare your CV with."
+      );
+      return;
+    }
+    setLoading(true);
     setRateLimited(false);
     setResults(null);
 
@@ -54,6 +77,7 @@ export default function ATSCheckerPage() {
       if (res.status === 429) {
         // Rate limit is a conversion moment, not an error.
         setRateLimited(true);
+        track("ats_check_limit");
         return;
       }
 
@@ -63,6 +87,7 @@ export default function ATSCheckerPage() {
       }
 
       setResults(data);
+      track("ats_check_completed", { has_keywords: data?.keywordPercent != null });
     } catch (err: any) {
       setError(err?.message || "ATS checker failed.");
     } finally {
@@ -110,7 +135,7 @@ export default function ATSCheckerPage() {
 
         <p className="text-lg sm:text-xl text-slate-300 mb-8">
           GhostAI&apos;s free <strong className="font-semibold text-white">ATS CV checker</strong> compares your CV (or resume) with a job
-          description and gives you an instant ATS match score, missing keywords,
+          description and gives you an instant match score, missing keywords
           and 3 improvements. No signup needed.
         </p>
 
@@ -163,11 +188,11 @@ export default function ATSCheckerPage() {
           disabled={loading}
           className="w-full mt-6 bg-sky-500 hover:bg-sky-600 disabled:opacity-70 transition py-4 rounded-2xl font-bold text-lg text-white shadow-lg shadow-sky-500/20"
         >
-          {loading ? "Checking ATS score..." : "Check my ATS score →"}
+          {loading ? "Checking your CV..." : "Check my CV →"}
         </button>
 
         {error && (
-          <div className="mt-6 bg-red-500/10 border border-red-500/30 text-red-300 p-4 rounded-xl">
+          <div role="alert" className="mt-6 bg-red-500/10 border border-red-500/30 text-red-300 p-4 rounded-xl">
             {error}
           </div>
         )}
@@ -179,21 +204,22 @@ export default function ATSCheckerPage() {
               You&apos;ve used your free checks for now
             </p>
             <p className="text-slate-300 mb-5">
-              Create a free account to keep checking, get full CV rewrites, and
-              track every application in one place.
+              You can run more in about an hour. Or tailor your CV for this job now with a free
+              account. Your CV and the job ad come with you.
             </p>
-            <Link
-              href="/signup"
-              className="inline-block bg-sky-500 hover:bg-sky-600 transition px-7 py-3 rounded-xl font-bold text-white"
+            <button
+              type="button"
+              onClick={continueToCoach}
+              className="inline-block bg-sky-500 hover:bg-sky-400 transition px-7 py-3 rounded-xl font-bold text-slate-950"
             >
-              Create free account →
-            </Link>
+              Tailor my CV for free →
+            </button>
           </div>
         )}
 
         {/* RESULTS */}
         {results && (
-          <div className="mt-12 bg-slate-900/70 border border-slate-800 rounded-3xl p-8">
+          <div ref={resultsRef} className="mt-12 scroll-mt-20 bg-slate-900/70 border border-slate-800 rounded-3xl p-5 sm:p-8">
             <div className="flex justify-center mb-10">
               <div
                 className={`w-40 h-40 rounded-full ${scoreColor} flex items-center justify-center text-5xl font-extrabold text-slate-950`}
@@ -219,7 +245,27 @@ export default function ATSCheckerPage() {
                     </>
                   )}
                 </p>
-                <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                <div className="mt-6 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-5 text-center">
+                  <p className="font-semibold text-white">
+                    {results.missingKeywords?.length
+                      ? `${results.missingKeywords.length} ${results.missingKeywords.length === 1 ? "keyword" : "keywords"} from this job ad ${results.missingKeywords.length === 1 ? "isn't" : "aren't"} in your CV yet`
+                      : "Next: make your bullet points stronger for this job"}
+                  </p>
+                  <p className="mt-1 mb-4 text-sm text-slate-300">
+                    GhostAI can rewrite your CV for this job, and flags anything it adds that you didn&apos;t say.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={continueToCoach}
+                    className="rounded-xl bg-sky-500 hover:bg-sky-400 transition px-6 py-3 font-bold text-slate-950"
+                  >
+                    Tailor my CV for this job →
+                  </button>
+                  <p className="mt-2 text-xs text-slate-400">
+                    {authStatus === "authenticated" ? "Nothing to paste again." : "Free account, no card. Nothing to paste again."}
+                  </p>
+                </div>
+                <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
                   {results.checks.map((c: { id: string; label: string; points: number; max: number; tip: string }) => {
                     const full = c.points === c.max;
                     return (
@@ -338,7 +384,7 @@ export default function ATSCheckerPage() {
                 Tailor my CV for this job →
               </button>
               <p className="text-sm text-slate-400 mt-3">
-                Free account. Your CV and this job ad come with you, so there&apos;s nothing to paste again.
+                Your CV and this job ad come with you, so there&apos;s nothing to paste again.
               </p>
             </div>
           </div>
@@ -370,29 +416,28 @@ export default function ATSCheckerPage() {
             </p>
 
             <p>
-              Most large companies use ATS software to filter applications based on
-              keywords, skills, formatting, and relevance to the role. If your CV is
-              missing important keywords from the job description, your application
-              may never reach the hiring manager.
+              Employers set these systems up differently. Many let recruiters search or
+              sort applications by keywords and skills, so a CV that doesn&apos;t use the
+              job ad&apos;s own words can be harder to find.
             </p>
 
             <p>
               This is why tailoring your CV for every application matters. A generic
-              CV may look strong to a person, but ATS systems often prioritise exact
-              keyword matches and role-specific terminology.
+              CV can look strong but still leave out the exact terms a recruiter for that
+              role is looking for.
             </p>
 
             <p>
-              A higher ATS score generally means your CV aligns more closely with the
-              role you are applying for. This can improve your chances of passing the
-              first screening stage and getting interviews.
+              The score here is GhostAI&apos;s own. It isn&apos;t the score an employer sees, and
+              we can&apos;t know how a particular employer screens applications. Use it to
+              compare versions of your CV and find gaps, not to predict a result.
             </p>
 
             <p>
-              GhostAI helps job seekers improve their ATS score by identifying
+              GhostAI helps you improve your CV by identifying
               missing keywords, highlighting matched skills, and suggesting practical
-              CV improvements instantly. Instead of guessing why applications are
-              being rejected, you can quickly see how well your CV fits the role.
+              CV improvements. Keywords are matched on the words themselves, so check
+              whether you already show a skill in different words.
             </p>
 
             <p>
@@ -423,7 +468,7 @@ export default function ATSCheckerPage() {
           {[
             {
               q: "What is a good ATS score?",
-              a: "A good ATS score is usually 70% or higher. This suggests your CV closely matches the job description and includes many of the relevant keywords recruiters may be looking for.",
+              a: SCORE_ANSWER,
             },
             {
               q: "Is this ATS checker free?",
@@ -431,7 +476,7 @@ export default function ATSCheckerPage() {
             },
             {
               q: "Should I tailor my CV for every job?",
-              a: "Yes. Tailoring your CV for each job can improve keyword alignment, make your experience feel more relevant, and increase your chances of passing early screening.",
+              a: TAILOR_ANSWER,
             },
             {
               q: "Can ATS software reject my CV automatically?",
@@ -465,7 +510,7 @@ export default function ATSCheckerPage() {
                 name: "What is a good ATS score?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "A good ATS score is usually 70% or higher. This suggests your CV closely matches the job description and includes many relevant keywords.",
+                  text: SCORE_ANSWER,
                 },
               },
               {
@@ -481,7 +526,7 @@ export default function ATSCheckerPage() {
                 name: "Should I tailor my CV for every job?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Yes. Tailoring your CV for each job can improve keyword alignment and make your experience more relevant.",
+                  text: TAILOR_ANSWER,
                 },
               },
               {

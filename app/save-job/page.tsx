@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { bookmarkletCode } from "@/lib/bookmarklet";
+import { track } from "../components/track";
 
 // Two jobs in one page:
 // 1. Opened by the "Save to GhostAI" bookmark (window.opener set): receive the
@@ -98,6 +99,7 @@ export default function SaveJobPage() {
       });
       if (!res.ok) throw new Error();
       setDone(true);
+      track("application_saved", { from: "bookmark" });
       try {
         sessionStorage.removeItem(PENDING_KEY);
       } catch {}

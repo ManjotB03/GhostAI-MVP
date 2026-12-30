@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabaseServer";
+import { ensureUserRow } from "@/lib/users";
 
 export const runtime = "nodejs";
 
@@ -44,6 +45,11 @@ export async function PUT(req: Request) {
   const text = String(body?.text || "").slice(0, MAX_CHARS).trim();
   const name = String(body?.name || "Your CV").slice(0, 200).trim() || "Your CV";
   if (text.length < 50) return NextResponse.json({ error: "That doesn't look like a full CV." }, { status: 400 });
+
+  // An update on a missing row changes nothing but reports no error.
+  if (!(await ensureUserRow(email))) {
+    return NextResponse.json({ error: "Couldn't save your CV right now." }, { status: 500 });
+  }
 
   const savedAt = new Date().toISOString();
   const { error } = await supabaseServer
