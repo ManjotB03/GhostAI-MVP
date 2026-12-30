@@ -69,14 +69,17 @@ export const SITE_SCHEMA = {
         url: `${SITE}/cv-rewrite`,
       },
     },
-    {
-      "@type": "FAQPage",
-      "@id": `${SITE}/#faq`,
-      mainEntity: HOME_FAQS.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
-    },
   ],
+};
+
+// Homepage only: search engines expect FAQ data just on the page that shows the questions.
+export const HOME_FAQ_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${SITE}/#faq`,
+  mainEntity: HOME_FAQS.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
 };

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import EmailCapture from "../components/EmailCapture";
+import { trackCheckout } from "../components/track";
 
 type Sale = {
   open: boolean;
@@ -108,6 +109,7 @@ export default function LifetimePage() {
       });
       const data = await res.json().catch(() => ({}));
       if (data?.url) {
+        trackCheckout("lifetime", 49);
         window.location.href = data.url;
         return;
       }

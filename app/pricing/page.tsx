@@ -4,7 +4,7 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import SimplePageShell from "../components/SimplePageShell";
-import { track } from "../components/track";
+import { track, trackCheckout } from "../components/track";
 
 // Four clear choices. Pro/Ultimate subscriptions are hidden for new visitors
 // (existing subscribers keep them and can manage them via Manage Billing).
@@ -12,6 +12,16 @@ import { track } from "../components/track";
 function Tick() {
   return <span className="text-sky-400 shrink-0">✓</span>;
 }
+
+// Only what the app does today. Keep in step with lib/limits.ts and the ghost route.
+const COMPARE = [
+  { what: "Messages a day that use your CV", free: "5", pass: "22" },
+  { what: "Interview practice with feedback on your answers", free: "No", pass: "Yes" },
+  { what: "CV tailoring, match score and honesty check", free: "Yes", pass: "Yes" },
+  { what: "Cover letters and interview prep notes for a saved job", free: "Yes", pass: "Yes" },
+  { what: "Application tracker and follow-up reminders", free: "Unlimited", pass: "Unlimited" },
+  { what: "Renews automatically", free: "-", pass: "No" },
+];
 
 const FAQS = [
   {
@@ -32,7 +42,7 @@ const FAQS = [
   },
   {
     q: "Will GhostAI add skills I don't have?",
-    a: "No. After every rewrite it compares the result with your original CV and flags anything new for you to confirm.",
+    a: "It's told not to, but AI can still go too far. So after every rewrite GhostAI compares the result with your original CV and flags anything new for you to confirm or remove. The check can miss things, so read every line before you send it.",
   },
   {
     q: "Does GhostAI guarantee interviews?",
@@ -73,13 +83,14 @@ export default function PricingPage() {
 
   const handleJobHuntPass = async () => {
     if (status === "loading") return;
+    track("upgrade_clicked", { from: "pricing", signed_in: !!session?.user?.email });
     if (!session?.user?.email) {
-      window.location.href = "/signup?next=/pricing";
+      // Bring them back to the pass itself, not the top of the page.
+      window.location.href = `/signup?next=${encodeURIComponent("/pricing#one-off")}`;
       return;
     }
     try {
       setPassLoading(true);
-      track("begin_checkout", { plan: "job-hunt-pass", value: 19, currency: "GBP" });
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -87,6 +98,7 @@ export default function PricingPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (data?.url) {
+        trackCheckout("job-hunt-pass", 19);
         window.location.href = data.url;
         return;
       }
@@ -152,6 +164,7 @@ export default function PricingPage() {
             <ul className="space-y-2.5 text-slate-300 text-sm mb-6 flex-1">
               <li className="flex gap-2"><Tick />10 AI requests a day</li>
               <li className="flex gap-2"><Tick />CV feedback, match score, rewrites</li>
+              <li className="flex gap-2"><Tick />Flags anything added that isn&apos;t in your CV</li>
               <li className="flex gap-2"><Tick />Unlimited application tracking</li>
               <li className="flex gap-2"><Tick />Free ATS checker</li>
             </ul>
@@ -173,11 +186,10 @@ export default function PricingPage() {
             <p className="text-4xl font-extrabold mb-1">£19</p>
             <p className="text-slate-400 text-sm mb-5">One payment · 90 days · no renewal</p>
             <ul className="space-y-2.5 text-slate-300 text-sm mb-6 flex-1">
-              <li className="flex gap-2"><Tick />45 AI requests a day</li>
-              <li className="flex gap-2"><Tick />Everything in Free, with more AI each day</li>
-              <li className="flex gap-2"><Tick />Enough AI each day for a cover letter per application</li>
-              <li className="flex gap-2"><Tick />Interview mock mode</li>
-              <li className="flex gap-2"><Tick />Flags anything added that isn&apos;t in your CV</li>
+              <li className="flex gap-2"><Tick />Practise interview answers and get feedback based on your CV</li>
+              <li className="flex gap-2"><Tick />Tailor your CV and write a cover letter for several jobs in one day</li>
+              <li className="flex gap-2"><Tick />45 AI requests a day instead of 10</li>
+              <li className="flex gap-2"><Tick />Everything in Free</li>
             </ul>
             {hasPassAccess ? (
               <div className="w-full py-3 rounded-lg border border-sky-500/40 bg-sky-500/10 text-center text-sky-200 font-semibold">
@@ -243,6 +255,35 @@ export default function PricingPage() {
             </button>
           </p>
         )}
+
+        {/* What the pass adds */}
+        <div className="mt-16 text-left max-w-3xl mx-auto">
+          <h2 className="text-3xl font-bold text-center mb-3">What does the pass add?</h2>
+          <p className="text-center text-slate-300 mb-6">
+            Free is plenty for a few careful applications at a time. The pass is for weeks when you&apos;re applying to a
+            lot, or have an interview coming up.
+          </p>
+          <div className="overflow-hidden rounded-2xl border border-slate-800">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-900/80 text-left">
+                <tr>
+                  <th scope="col" className="p-3 sm:p-4 font-semibold"><span className="sr-only">Feature</span></th>
+                  <th scope="col" className="p-3 sm:p-4 font-semibold">Free</th>
+                  <th scope="col" className="p-3 sm:p-4 font-semibold text-sky-300">Job Hunt Pass</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE.map((r) => (
+                  <tr key={r.what} className="border-t border-slate-800">
+                    <th scope="row" className="p-3 sm:p-4 text-left font-normal text-slate-300">{r.what}</th>
+                    <td className="p-3 sm:p-4 text-slate-300">{r.free}</td>
+                    <td className="p-3 sm:p-4 text-white">{r.pass}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
         {/* FAQ */}
         <div className="mt-16 text-left max-w-4xl mx-auto">

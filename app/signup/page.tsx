@@ -137,7 +137,10 @@ export default function SignupPage() {
 
         {/* Google button */}
         <button
-          onClick={() => signIn("google", { callbackUrl: nextPath() })}
+          onClick={() => {
+            track("google_sign_in_clicked", { from: "signup", from_checker: fromChecker });
+            signIn("google", { callbackUrl: nextPath() });
+          }}
           className="w-full flex items-center justify-center gap-3 rounded-xl bg-white hover:bg-slate-100 transition text-slate-800 font-semibold py-3 mb-6"
         >
           <svg

@@ -12,7 +12,10 @@ export const ORG_TYPES = [
 
 export const GROUP_SIZES = ["Under 20", "20 to 50", "51 to 200", "Over 200", "Not sure yet"] as const;
 
-export const INTERESTS = ["A pilot", "A demo", "Access for a group", "A partner code", "Something else"] as const;
+export const INTERESTS = ["A pilot", "A demo", "Access for a group", "Prices for a group", "A partner code", "Something else"] as const;
+
+// Pages that carry the form, so a lead shows where it came from.
+export const ENQUIRY_PAGES = ["/for-universities", "/for-organisations", "/partners"] as const;
 
 export type Enquiry = {
   name: string;
@@ -22,6 +25,7 @@ export type Enquiry = {
   groupSize: string;
   interest: string;
   message: string;
+  page: string;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -41,6 +45,7 @@ export function parseEnquiry(body: any): { enquiry: Enquiry } | { error: string 
     groupSize: oneOf(body?.groupSize, GROUP_SIZES),
     interest: oneOf(body?.interest, INTERESTS),
     message: String(typeof body?.message === "string" ? body.message : "").trim().slice(0, 2000),
+    page: oneOf(body?.page, ENQUIRY_PAGES),
   };
   if (!enquiry.name) return { error: "Please enter your name." };
   if (!EMAIL_RE.test(enquiry.email)) return { error: "Please enter a valid work email." };

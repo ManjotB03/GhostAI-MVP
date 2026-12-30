@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { GROUP_SIZES, INTERESTS, ORG_TYPES } from "@/lib/enquiry";
 import { track } from "./track";
 
@@ -21,11 +21,15 @@ type Props = {
 export default function EnquiryForm({ heading, intro, button, orgType, interest }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
+  // Set at once, unlike state, so a fast double click can't send twice.
+  const sending = useRef(false);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (state === "sending") return;
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+    if (sending.current) return;
+    sending.current = true;
+    const page = window.location.pathname;
+    const data = { ...Object.fromEntries(new FormData(e.currentTarget)), page } as Record<string, unknown>;
     setState("sending");
     setError("");
     try {
@@ -36,7 +40,7 @@ export default function EnquiryForm({ heading, intro, button, orgType, interest 
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(out?.error || "");
-      track("enquiry_submitted", { org_type: String(data.orgType), interest: String(data.interest) });
+      track("enquiry_submitted", { org_type: String(data.orgType), interest: String(data.interest), page });
       setState("sent");
     } catch (err) {
       setError(
@@ -44,6 +48,8 @@ export default function EnquiryForm({ heading, intro, button, orgType, interest 
           "That didn't send. Please try again, or email ghostaicorp@gmail.com."
       );
       setState("idle");
+    } finally {
+      sending.current = false;
     }
   };
 
@@ -52,7 +58,10 @@ export default function EnquiryForm({ heading, intro, button, orgType, interest 
       {state === "sent" ? (
         <div role="status" className="py-6 text-center">
           <h2 className="text-2xl font-bold mb-2">Thanks, your enquiry is in</h2>
-          <p className="text-slate-300">I&apos;ll reply by email myself, usually within 2 working days. Manjot, founder</p>
+          <p className="text-slate-300">
+            I&apos;ll reply by email myself, usually within 2 working days. A short confirmation should reach you shortly;
+            if you don&apos;t see it, check your spam folder. Manjot, founder
+          </p>
         </div>
       ) : (
         <>

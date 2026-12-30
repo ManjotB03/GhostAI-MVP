@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { trackPurchase } from "../components/track";
 
 const CONTACT = "ghostaicorp@gmail.com";
 
@@ -35,7 +36,9 @@ export default function SuccessPage() {
   // Read ?plan= on the client (avoids a Suspense boundary for useSearchParams).
   const [plan, setPlan] = useState<string | null>(null);
   useEffect(() => {
-    setPlan(new URLSearchParams(window.location.search).get("plan"));
+    const bought = new URLSearchParams(window.location.search).get("plan");
+    setPlan(bought);
+    trackPurchase(bought);
   }, []);
 
   const copy = (plan && COPY[plan]) || SUBSCRIPTION;

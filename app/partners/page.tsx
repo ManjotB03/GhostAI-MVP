@@ -5,7 +5,7 @@ import EnquiryForm from "../components/EnquiryForm";
 export const metadata = {
   title: "For coaches & organisations – GhostAI",
   description:
-    "Partner with GhostAI: your clients get 10% off an honest job-search tool (tailored CVs with nothing invented, every application tracked) and you earn 20% of every sale.",
+    "Partner with GhostAI: your clients get 10% off a job-search tool that tailors CVs, flags anything it added and tracks every application. You earn 20% of every sale.",
 };
 
 const EMAIL = "ghostaicorp@gmail.com";
@@ -16,6 +16,21 @@ const CLIENT_GETS = [
   "Every application tracked in one place, with the CV version they sent",
   "An email reminder when an application has gone quiet for 7 or 14 days",
   "Cover letters drafted from the job ad, plus interview practice with feedback",
+];
+
+const COACH_BENEFITS = [
+  {
+    title: "Better-prepared sessions",
+    body: "Clients can bring a tailored draft and a list of what they've applied for, so you spend less time catching up.",
+  },
+  {
+    title: "Help between sessions",
+    body: "They keep tailoring and following up using the advice you've given, without waiting for the next call.",
+  },
+  {
+    title: "You stay the expert",
+    body: "GhostAI drafts and flags. Which story to tell, and what to leave out, is still your work with the client.",
+  },
 ];
 
 const WHO = [
@@ -33,7 +48,7 @@ const WHO = [
   },
   {
     title: "Bootcamps, colleges & universities",
-    body: "Graduates face 30+ applications after the course ends. GhostAI helps them tailor, track and follow up.",
+    body: "Graduates often have a lot of applications to send after the course ends. GhostAI helps them tailor, track and follow up.",
   },
   {
     title: "Charities & employability programmes",
@@ -89,7 +104,7 @@ export default function PartnersPage() {
         </h1>
         <p className="text-lg text-slate-300 leading-relaxed mb-8 max-w-3xl">
           GhostAI is a job-search tool for people applying to lots of roles. It tailors their CV to
-          each job without inventing anything, tracks every application, and reminds them to follow up.
+          each job, flags anything that wasn&apos;t in the original, tracks every application, and reminds them to follow up.
           Partners get their own code: their clients save 10%, and they earn 20% of every sale.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 mb-14">
@@ -106,6 +121,11 @@ export default function PartnersPage() {
             Try the free ATS check (no signup)
           </Link>
         </div>
+        <p className="-mt-10 mb-14 text-sm text-slate-400">
+          Rather see it first? Choose &quot;A demo&quot; in the{" "}
+          <a href="#enquire" className="text-sky-400 hover:text-sky-300 underline">form</a> and I&apos;ll show you round on a
+          call.
+        </p>
 
         <div id="offer" className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-7 mb-12 scroll-mt-20">
           <h2 className="text-xl font-bold mb-1">The partner offer</h2>
@@ -138,11 +158,21 @@ export default function PartnersPage() {
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-7 mb-14">
           <h2 className="text-xl font-bold mb-3">Nothing added that isn&apos;t true</h2>
           <p className="text-slate-300 leading-relaxed">
-            Most AI CV tools will happily add a skill or a percentage that sounds good. That&apos;s a risk
+            AI can easily add a skill or a percentage that sounds good. That&apos;s a risk
             for your clients: one invented claim can unravel an interview. GhostAI compares every
             suggestion with the original CV and flags anything new, so your client decides
             &quot;yes, that&apos;s true&quot; or removes it before anything is sent.
           </p>
+        </div>
+
+        <h2 className="text-2xl font-bold mb-6">What it does for your work</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-14">
+          {COACH_BENEFITS.map((b) => (
+            <div key={b.title} className="rounded-2xl border border-slate-800 bg-slate-900/40 p-5">
+              <h3 className="font-semibold mb-2">{b.title}</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">{b.body}</p>
+            </div>
+          ))}
         </div>
 
         <h2 className="text-2xl font-bold mb-6">Who it&apos;s for</h2>
@@ -229,7 +259,7 @@ export default function PartnersPage() {
 
         <EnquiryForm
           heading="Want your own partner code?"
-          intro="Tell me who you support, and I'll set you up to try it first."
+          intro="Tell me who you support. I'll set you up to try it first, or show you round if you'd like a demo."
           button="Ask for a partner code"
           interest="A partner code"
         />

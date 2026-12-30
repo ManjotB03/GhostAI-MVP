@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { hasActivity } from "@/lib/users";
+import { isOwnerEmail } from "@/lib/limits";
 import { allow, clientIp } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -53,7 +54,9 @@ export async function POST(req: Request) {
     }
 
     // Some Google accounts were in use before they had a user record.
-    if (existingUser || (await hasActivity(email))) {
+    // Founder accounts can see leads, and sign-up doesn't prove who owns an address,
+    // so those can only ever use Google.
+    if (existingUser || isOwnerEmail(email) || (await hasActivity(email))) {
       return NextResponse.json(
         { error: "An account with this email already exists. Log in, or use Continue with Google." },
         { status: 409 }

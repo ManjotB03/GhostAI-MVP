@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { HOME_FAQS } from "@/lib/homeFaqs";
+import { HOME_FAQ_SCHEMA } from "@/lib/schema";
 import { CookieChoiceButton } from "@/app/components/CookieChoice";
 
 /* ------------------------------------------------------------------ */
@@ -361,8 +362,8 @@ export default function HomePage() {
               The job hunt is a numbers game you can&apos;t see.
             </h2>
             <p className="mt-4 text-lg text-slate-400 leading-relaxed">
-              Most applications get no reply because the CV doesn&apos;t match the
-              job ad and there&apos;s no system for following up. Many employers
+              A lot of applications get no reply. You can&apos;t control that, but you can make sure
+              your CV matches the job ad and that you follow up. Many employers
               screen CVs with{" "}
               <a
                 href="https://en.wikipedia.org/wiki/Applicant_tracking_system"
@@ -459,7 +460,7 @@ export default function HomePage() {
               Tailored to every job. Nothing added that isn&apos;t true.
             </h2>
             <p className="text-slate-400 text-lg leading-relaxed mb-8">
-              Most AI CV tools quietly add skills from the job ad, invent numbers or make your role sound bigger
+              AI can quietly add skills from the job ad, invent numbers or make your role sound bigger
               than it was. It looks great until an interviewer asks about it. GhostAI checks every rewrite against
               your original CV and shows you anything new, so you stay in control.
             </p>
@@ -521,8 +522,8 @@ export default function HomePage() {
             ChatGPT can rewrite a bullet. It can&apos;t run your job search.
           </h2>
           <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-            A chat forgets everything when you close it. GhostAI remembers every
-            application, so you can actually learn from them.
+            A chat isn&apos;t built to track a job search. GhostAI keeps every
+            application in one place, so you can actually learn from them.
           </p>
         </div>
 
@@ -598,7 +599,7 @@ export default function HomePage() {
                 £19<span className="text-base font-medium text-slate-400"> once · 90 days</span>
               </p>
               <ul className="space-y-3 text-slate-300 mb-7">
-                {["45 AI requests a day", "Everything in Free, with more AI each day", "Cover letters, proof lines, interview practice", "No renewal, nothing to cancel"].map((f) => (
+                {["45 AI requests a day", "Interview practice with feedback on your answers", "Everything in Free", "No renewal, nothing to cancel"].map((f) => (
                   <li key={f} className="flex gap-3"><Check className="text-sky-400 shrink-0" />{f}</li>
                 ))}
               </ul>
@@ -654,12 +655,15 @@ export default function HomePage() {
                     <path d="M10 4a1 1 0 011 1v4h4a1 1 0 110 2h-4v4a1 1 0 11-2 0v-4H5a1 1 0 110-2h4V5a1 1 0 011-1z" />
                   </svg>
                 </button>
-                {open && <p className="px-6 pb-5 -mt-1 text-slate-400 leading-relaxed">{f.a}</p>}
+                {/* Always in the page, so search engines can read every answer. */}
+                <p hidden={!open} className="px-6 pb-5 -mt-1 text-slate-400 leading-relaxed">{f.a}</p>
               </div>
             );
           })}
         </div>
       </section>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_FAQ_SCHEMA) }} />
 
       {/* ---------------- Final CTA ---------------- */}
       <section className="px-5 sm:px-6 pb-20 sm:pb-28">
